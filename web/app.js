@@ -310,7 +310,9 @@ async function loadMeta() {
 async function loadProjects() {
   state.projects = await api("GET", "/api/projects");
   const saved = store("project");
-  state.project = state.projects.some((p) => p.slug === saved) ? saved : (state.projects[0] || {}).slug || "";
+  // No saved choice (a new browser): open the busiest project, not the first by name, which may be empty.
+  const busiest = state.projects.reduce((a, p) => ((p.open || 0) > (a.open || 0) ? p : a), state.projects[0] || {});
+  state.project = state.projects.some((p) => p.slug === saved) ? saved : busiest.slug || "";
   renderSidebar();
   fillProjectLists();
 }
