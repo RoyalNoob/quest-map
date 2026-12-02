@@ -433,7 +433,7 @@
  "rel.col_notes": "notes",
  "rel.col_open": "open found in",
  "rel.col_revision": "revision",
- "rel.empty": "No {releases} recorded yet. Agents use release_record; or add one above.",
+ "rel.empty": "No {releases} recorded yet. Agents record them as they make them, or add one above.",
  "rel.record": "Record",
  "rel.recorded": "Recorded {release} {id}",
  "rel.show": "show",

@@ -427,7 +427,7 @@
  "rel.col_notes": "メモ",
  "rel.col_open": "発見された未完了タスク",
  "rel.col_revision": "リビジョン",
- "rel.empty": "まだ{releases}が記録されていません。エージェントは release_record を使います。上のフォームからも追加できます。",
+ "rel.empty": "{releases}はまだ記録されていません。エージェントが作成時に記録します。上のフォームから追加することもできます。",
  "rel.record": "記録",
  "rel.recorded": "{release} {id} を記録しました",
  "rel.show": "表示",

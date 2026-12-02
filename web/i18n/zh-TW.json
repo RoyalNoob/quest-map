@@ -427,7 +427,7 @@
  "rel.col_notes": "備註",
  "rel.col_open": "在此發現的未完成任務",
  "rel.col_revision": "修訂版本",
- "rel.empty": "還沒有記錄任何{releases}。代理會使用 release_record;也可以在上方新增。",
+ "rel.empty": "尚未記錄任何{releases}。代理會在建立時記錄，你也可以在上方新增。",
  "rel.record": "記錄",
  "rel.recorded": "已記錄{release} {id}",
  "rel.show": "顯示",

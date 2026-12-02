@@ -148,10 +148,10 @@
     <button id="fb-open" class="small" data-i18n="fb.open">File feedback</button>
   </div>
   <form id="rel-form" class="rel-form">
-    <input id="rel-id" data-i18n-placeholder="rel.col_id" placeholder="id" required spellcheck="false">
-    <input id="rel-target" list="targets" data-i18n-placeholder="rel.target_placeholder" placeholder="target" spellcheck="false">
-    <input id="rel-revision" data-i18n-placeholder="rel.col_revision" placeholder="revision" spellcheck="false">
-    <input id="rel-notes" data-i18n-placeholder="rel.col_notes" placeholder="notes">
+    <label><span data-i18n="rel.col_id">id</span><input id="rel-id" required spellcheck="false"></label>
+    <label><span data-i18n="rel.target_placeholder">target</span><input id="rel-target" list="targets" spellcheck="false"></label>
+    <label><span data-i18n="rel.col_revision">revision</span><input id="rel-revision" spellcheck="false"></label>
+    <label class="grow"><span data-i18n="rel.col_notes">notes</span><input id="rel-notes"></label>
     <button class="primary small" id="rel-add" data-i18n="rel.record">Record</button>
   </form>
   <div id="rel-list"></div>
