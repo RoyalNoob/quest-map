@@ -2174,6 +2174,7 @@ function wire() {
       p.docs = docs.replace(/\\/g, "/").replace(/\/+$/, "");
       e.target.value = p.docs;
       toast(t(docs ? "settings.docs_set" : "settings.docs_cleared"));
+      if (state.view === "knowledge" && kb.tab === "docs") renderDocs();
     } catch (err) { toast(err.message, true); e.target.value = p.docs || ""; }
     docsNote();
   });
@@ -2861,8 +2862,11 @@ async function renderDocs() {
   let res;
   try { res = await api("GET", `/api/docs/${encodeURIComponent(state.project)}?` + new URLSearchParams({ q })); }
   catch (e) {
-    list.replaceChildren(el("div", { class: "empty" }, e.message));
-    $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, t("docs.setup")));
+    // One message, in the reading pane: how to set the folder up when none is named, else what went wrong.
+    const p = projectNow();
+    list.replaceChildren();
+    $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, p && p.docs ? e.message : t("docs.setup"), " ",
+      el("button", { onclick: () => { openSettings(); $("s-docs").focus(); } }, t("docs.open_settings"))));
     return;
   }
   const docs = res.docs || [];
