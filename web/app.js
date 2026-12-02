@@ -2701,7 +2701,8 @@ function guideList(guides) {
       el("div", { class: "kb-item-meta" }, chip(g), g.manual ? el("span", { class: "chip" }, t("guides.manual")) : null,
         g.task ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); openTask(g.task); } }, t("guides.task", { id: g.task }))
           : (g.state === "missing" || g.state === "stale") ? el("button", { class: "small", onclick: () => make(g) }, t("guides.make_task")) : null),
-      g.problem ? el("div", { class: "muted small-note" }, g.problem) : null)));
+      g.problem ? el("div", { class: "muted small-note" }, g.problem, " ",
+        el("a", { href: "#", onclick: (e) => { e.preventDefault(); focusGuide = g.id; openSettings(); } }, t("guides.fix"))) : null)));
 }
 
 function docsNote() {
@@ -2729,6 +2730,9 @@ function guideRow(g, st) {
   return row;
 }
 
+// focusGuide is the guide whose row Settings scrolls to once it shows (Fix in Settings on a problem guide).
+let focusGuide = "";
+
 async function renderGuideEditor(states) {
   const p = projectNow();
   for (const id of ["s-guide-add", "s-guides-save"]) $(id).disabled = !p;
@@ -2738,6 +2742,13 @@ async function renderGuideEditor(states) {
   if (!states) states = await api("GET", "/api/guides/" + encodeURIComponent(p.slug)).catch(() => []);
   if (projectNow() !== p) return;
   $("s-guides").replaceChildren(...guides.map((g, i) => guideRow(g, states[i])));
+  const i = states.findIndex((s) => s.id === focusGuide);
+  focusGuide = "";
+  const row = $("s-guides").children[i];
+  if (row) {
+    row.scrollIntoView({ block: "center" });
+    row.querySelector('[data-k="from"]').focus();
+  }
 }
 
 async function saveGuides() {

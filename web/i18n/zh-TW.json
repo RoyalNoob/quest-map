@@ -176,6 +176,7 @@
  "filter.jump": "按 Enter 開啟 {id}",
  "filter.placeholder": "篩選條件或任務編號 ( / )  例如 status:doing label:bug  ·  RPG-12",
  "filter.terms": "篩選條件",
+ "guides.fix": "在設定中修正",
  "guides.made": "已建立 {id}",
  "guides.make_task": "建立更新任務",
  "guides.manual": "手動",

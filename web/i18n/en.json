@@ -177,6 +177,7 @@
  "filter.jump": "Enter opens {id}",
  "filter.placeholder": "Filter or task id  ( / )  e.g. status:doing label:bug  ·  RPG-12",
  "filter.terms": "Filter terms",
+ "guides.fix": "Fix in Settings",
  "guides.made": "Opened {id}",
  "guides.make_task": "Make refresh task",
  "guides.manual": "manual",

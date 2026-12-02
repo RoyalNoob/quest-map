@@ -176,6 +176,7 @@
  "filter.jump": "Enter で {id} を開く",
  "filter.placeholder": "フィルターまたはタスク ID ( / )  例: status:doing label:bug  ·  RPG-12",
  "filter.terms": "フィルター条件",
+ "guides.fix": "設定で修正",
  "guides.made": "{id} を作成しました",
  "guides.make_task": "更新タスクを作成",
  "guides.manual": "手動",
