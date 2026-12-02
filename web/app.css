@@ -348,6 +348,7 @@ table.releases th, table.releases td { text-align: left; padding: 6px 8px; borde
 table.releases th { color: var(--muted); font-weight: 500; font-size: 12px; }
 table.releases a { color: var(--accent); }
 .ins-group h3, .ins-queue h3 { font-size: 14px; margin: 16px 0 6px; }
+.ins-queue .q-peak { text-transform: none; letter-spacing: normal; font-weight: normal; }
 table.insights { border-collapse: collapse; width: 100%; background: var(--panel); font-size: 13px; }
 table.insights th, table.insights td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 table.insights th { color: var(--muted); font-weight: 500; font-size: 12px; }
