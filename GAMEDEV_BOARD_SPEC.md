@@ -600,21 +600,29 @@ Links:
 Editing:
 - Agents edit docs as files in their own working copy, with their own tools, and commit as usual. There is no
   MCP write tool: the repository's review and history are the only write path.
-- A person may edit a doc in the Knowledge view: the server writes the file in the project's working folder
-  (atomic write; refused with 409 if the file changed since it was read). It never stages, commits or pushes;
-  the view says the change is uncommitted in that folder. With Lore, a file the workspace keeps read-only is
-  refused with the reason.
+- **quest-map never writes docs.** The web UI is read-only and hands editing to the person's own tools:
+  - **Open in editor**: `POST /api/docs/<project>/<id>/open` makes the server open that file of the project's
+    working folder with the OS default app for `.md` (Windows: `ShellExecute`; Linux: `xdg-open`; no shell,
+    the path is resolved and checked to be a `.md` file inside the docs folder). Only for requests from the
+    machine the server runs on (loopback); elsewhere the button is hidden.
+  - **Edit on <host>**: a link to the file's edit page on the git host, for remotes on `github.com`
+    (`/edit/<branch>/<path>`) and `gitlab.com` (`/-/edit/<branch>/<path>`), using the working copy's current
+    branch; other hosts and Lore get no link. It opens in a new tab.
+- Why not edit in the UI: the project's working folder is usually someone's checkout, so an edit there would
+  land uncommitted on whatever branch it has, outside review. If inline editing is wanted later, it writes to
+  a clone kept for doc edits only.
 
 Tools and UI:
 - MCP: `docs_find` (free words, `tag:`, `under:` a folder, `links:` a doc or task, `unresolved:yes`) and
   `docs_show` (text, front matter, links, backlinks, children, unresolved links; with the repository-relative
   path, so the agent can open the file itself). Server instructions: read the project's docs before design
   work; change a doc only when asked to, in the repository.
-- REST: `GET /api/docs/<project>?q=`, `GET`/`PUT /api/docs/<project>/<id>` (with `version`). Images a doc links
+- REST: `GET /api/docs/<project>?q=`, `GET /api/docs/<project>/<id>`, `POST …/<id>/open`. Images a doc links
   inside the docs folder (PNG, JPEG, GIF, WebP) are served by `GET /api/docs/<project>/files/<path>`; no other
   file types, nothing outside the folder.
 - The Knowledge view gets a Docs tab: the folder tree, search, rendered docs with clickable links and images,
-  a backlinks section, and the edit form; a `[[` in the editor suggests docs and task ids.
+  a backlinks section, and the Open in editor / Edit on <host> buttons. A doc changed on disk re-renders
+  when the watcher sees it.
 
 Not in M12: docs kept on the board, links across projects, a link-graph view (a plugin, once the plugin API
 can read docs), reading docs from a revision other than the working copy.
@@ -1229,12 +1237,13 @@ After v1:
 **M12 – Project docs**
 - §4.6: `docs` in `project.toml`, a docs index per working copy with the watcher, folder outline, `[[links]]`
   and relative Markdown links to docs and tasks, backlinks, unresolved links, `docs_find` / `docs_show`, REST
-  with docs images, the Docs tab with editing into the working folder.
+  with docs images, the read-only Docs tab with Open in editor and Edit on <host>.
 - Done when: in a real git repo with `Docs/`, a doc added by hand is found by `docs_find` after the watcher
   runs (uncommitted); its links to a doc, a task and a missing doc show as a backlink on the doc, a doc in
-  `task_show` and an unresolved link; a second working copy on another branch sees its own docs; a UI edit
-  writes the file with nothing staged and a stale edit gets 409; nothing about docs is written to the board
-  folder; a path outside the docs folder and a non-image file are refused.
+  `task_show` and an unresolved link; a second working copy on another branch sees its own docs; Open in
+  editor refuses a non-loopback request and any path that is not a `.md` file in the docs folder; a
+  github.com remote gives the right edit link for the current branch; nothing is written to the repo or the
+  board folder; a path outside the docs folder and a non-image file are refused.
 
 ---
 
