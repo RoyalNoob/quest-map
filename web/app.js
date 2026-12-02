@@ -768,7 +768,7 @@ const normFields = (f) => (f && f.length ? allFields().filter((x) => f.includes(
 // sameView reports whether the board shows exactly what view v describes.
 function sameView(v) {
   return (v.filter || "").trim() === state.filter && (v.lanes || "") === state.group && (v.sort || "") === state.sort &&
-    normFields(v.fields) === normFields(state.fields) && (v.layout || "board") === state.layout;
+    normFields(v.fields) === normFields(state.fields) && (!v.layout || v.layout === state.layout); // no layout: either
 }
 
 // viewChoices lists the views in the picker: the plain board, the suite's views, then this browser's.
@@ -804,7 +804,7 @@ function applyView(v) {
   $("group").value = state.group;
   $("sort").value = state.sort;
   store("filter", state.filter); store("group", state.group); store("sort", state.sort); store("fields", JSON.stringify(state.fields));
-  state.layout = v.layout === "table" ? "table" : "board";
+  if (v.layout) state.layout = v.layout === "table" ? "table" : "board"; // a view without a layout keeps the current one
   store("layout", state.layout);
   if (filterChanged) loadBoard(); else renderBoard();
 }
@@ -970,14 +970,9 @@ function column(status, tasks) {
   const all = tasks.length;
   let more = null;
   if (status === "done" && all > DONE_SHOWN) {
-    if (!state.allDone) {
-      const latest = new Set([...tasks].sort((a, b) => String(b.Updated).localeCompare(String(a.Updated))).slice(0, DONE_SHOWN).map((x) => x.ID));
-      tasks = tasks.filter((x) => latest.has(x.ID));
-    }
+    tasks = latestDone(tasks)[0];
     const p = projectNow();
-    more = el("div", { class: "col-more" },
-      el("button", { class: "small", onclick: (e) => { e.stopPropagation(); state.allDone = !state.allDone; store("allDone", state.allDone ? "1" : "0"); renderBoard(); } },
-        state.allDone ? t("column.show_latest", { n: DONE_SHOWN }) : t("column.show_all", { n: all })),
+    more = el("div", { class: "col-more" }, doneToggle(all),
       el("div", { class: "muted" }, p && p.archive_days ? t("column.archive_on", { n: p.archive_days }) : t("column.archive_hint"), " ",
         el("a", { href: "#", onclick: (e) => { e.preventDefault(); e.stopPropagation(); openSettings(); } }, t("column.archive_settings"))));
   }
@@ -1404,9 +1399,26 @@ function fmtWhen(ts) {
     : days < 7 ? new Intl.RelativeTimeFormat(i18n.lang, { numeric: "always", style: "short" }).format(-days, "day") : fmtDate(d);
 }
 
+// latestDone keeps a list's non-done tasks and, until "Show all", only its DONE_SHOWN latest changed done ones, as
+// the Done column does. It returns the kept tasks and how many done ones there are.
+function latestDone(tasks) {
+  const done = tasks.filter((x) => x.Status === "done");
+  if (state.allDone || done.length <= DONE_SHOWN) return [tasks, done.length];
+  const latest = new Set(done.sort((a, b) => String(b.Updated).localeCompare(String(a.Updated))).slice(0, DONE_SHOWN).map((x) => x.ID));
+  return [tasks.filter((x) => x.Status !== "done" || latest.has(x.ID)), done.length];
+}
+
+function doneToggle(n) {
+  return el("button", { class: "small", onclick: (e) => { e.stopPropagation(); state.allDone = !state.allDone; store("allDone", state.allDone ? "1" : "0"); renderBoard(); } },
+    state.allDone ? t("column.show_latest", { n: DONE_SHOWN }) : t("column.show_all", { n }));
+}
+
+// Read-only table columns that are left out when no task on the board has a value for them.
+const TABLE_SPARSE = { claim: (x) => x.ClaimBy, steps: (x) => x.PipelineName, spent: (x) => x.SpentTokens || x.SpentTime, found: (x) => x.FoundIn };
+
 function renderTable(board, lanes, keys) {
   const f = new Set(fieldsNow());
-  const cols = [...TABLE_COLS.filter(([field]) => !field || f.has(field)),
+  const cols = [...TABLE_COLS.filter(([field]) => (!field || f.has(field)) && (!TABLE_SPARSE[field] || state.tasks.some(TABLE_SPARSE[field]))),
     ...customFields().filter((cf) => f.has(cf.key)).map((cf) => [cf.key, "", (t) => customCell(t, cf), fieldName(cf.key)])];
   const ids = new Set(state.tasks.map((t) => t.ID));
   for (const id of state.checked) if (!ids.has(id)) state.checked.delete(id); // gone or filtered out
@@ -1441,7 +1453,9 @@ function renderTable(board, lanes, keys) {
         el("span", { class: "chev" }, folded ? "▸" : "▾"), laneName(k), el("span", { class: "count" }, tasks.length)))));
     }
     if (folded) continue;
-    for (const t of tasks) body.push(rowFor(t, cols));
+    const [shown, done] = latestDone(tasks);
+    for (const t of shown) body.push(rowFor(t, cols));
+    if (done > DONE_SHOWN) body.push(el("tr", { class: "more-row" }, el("td", { colspan: span }, doneToggle(done))));
   }
   board.replaceChildren(bulkBar(), el("div", { class: "table-wrap" }, el("table", { class: "tasks" }, el("thead", {}, head), el("tbody", {}, body))));
 }
