@@ -333,7 +333,7 @@
  "menu.delete": "削除…",
  "menu.rename": "名前を変更…",
  "menu.settings": "設定…",
- "mine.need_name": "先に設定で自分の名前を入力してください。",
+ "mine.need_name": "タスクの担当者として使われている名前を入力すると、自分のタスクが有効になります。",
  "mine.off": "{name} が担当するタスクだけを表示 (M)",
  "mine.on": "{name} が担当するタスクを表示中 (M)",
  "mine.you": "あなた",

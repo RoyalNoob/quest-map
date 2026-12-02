@@ -338,7 +338,7 @@
  "menu.delete": "Delete…",
  "menu.rename": "Rename…",
  "menu.settings": "Settings…",
- "mine.need_name": "Set your name in Settings first.",
+ "mine.need_name": "Type your name as tasks are assigned to it, and My tasks turns on.",
  "mine.off": "Show only tasks assigned to {name} (M)",
  "mine.on": "Showing tasks assigned to {name} (M)",
  "mine.you": "you",

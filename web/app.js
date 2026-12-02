@@ -555,7 +555,7 @@ function openSettings() {
   renderGuideEditor();
   fillParts($("s-css-note"), "settings.css", { path: el("span", { class: "mono" }, (state.meta && state.meta.custom_css) || t("settings.css_default")) });
   $("s-me").value = store("me") || "";
-  $("s-me").placeholder = (state.meta && state.meta.user) || t("settings.me_placeholder");
+  $("s-me").placeholder = t("settings.me_placeholder");
   $("s-columns").replaceChildren(...STATUSES.map((s) => el("label", {},
     el("input", { type: "checkbox", checked: state.collapsedCols.has(s), onchange: () => toggleColumn(s) }), label("status", s))));
   renderLangPicker();
@@ -1019,8 +1019,12 @@ function archiveNote() {
 
 // ---------- my tasks ----------
 
-// myName is who "My tasks" looks for among the assignees: set in Settings, else the server's user name.
-function myName() { return (store("me") || (state.meta && state.meta.user) || "").trim(); }
+// myName is who "My tasks" looks for among the assignees: set in Settings, else the computer's user name when
+// tasks are assigned to it (an account name such as "User" usually is nobody's, so My tasks asks instead).
+function myName() {
+  const os = ((state.meta && state.meta.user) || "").trim();
+  return (store("me") || "").trim() || (knownAssignees().includes(os) ? os : "");
+}
 
 // boardQuery is the filter sent to the server: the search box plus, with "My tasks" on, an assignee term.
 function boardQuery() {
@@ -1031,7 +1035,7 @@ function boardQuery() {
 }
 
 function setMine(on) {
-  if (on && !myName()) { toast(t("mine.need_name"), true); openSettings(); return; }
+  if (on && !myName()) { toast(t("mine.need_name"), true); state.mineAsked = true; openSettings(); $("s-me").focus(); return; }
   state.mine = on;
   store("mine", on ? "1" : "");
   renderMine();
@@ -2202,7 +2206,8 @@ function wire() {
   $("s-me").addEventListener("change", (e) => {
     store("me", e.target.value.trim());
     renderMine();
-    if (state.mine) loadBoard();
+    if (state.mineAsked && myName()) { state.mineAsked = false; setMine(true); } // the name My tasks asked for
+    else if (state.mine) loadBoard();
   });
   $("mine").addEventListener("click", () => setMine(!state.mine));
   $("s-keys").addEventListener("click", () => { $("settings-dialog").close(); $("help-dialog").showModal(); });

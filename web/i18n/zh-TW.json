@@ -333,7 +333,7 @@
  "menu.delete": "刪除…",
  "menu.rename": "重新命名…",
  "menu.settings": "設定…",
- "mine.need_name": "請先在設定中輸入你的名稱。",
+ "mine.need_name": "輸入你在任務指派中使用的名字，「我的任務」就會開啟。",
  "mine.off": "只顯示指派給 {name} 的任務 (M)",
  "mine.on": "正在顯示指派給 {name} 的任務 (M)",
  "mine.you": "你",
