@@ -565,3 +565,20 @@ func TestBoardZone(t *testing.T) {
 		}
 	}
 }
+
+// The New task dialog starts from board.toml [defaults] (built in: todo, person, normal), as MCP creates do.
+func TestMetaDefaults(t *testing.T) {
+	s, _ := startWithProject(t)
+	var meta struct {
+		Defaults map[string]string `json:"defaults"`
+	}
+	if code := newBrowser(t, s).do("GET", "/api/meta", nil, &meta); code != 200 {
+		t.Fatalf("GET /api/meta = %d", code)
+	}
+	want := map[string]string{"status": "todo", "doer": "person", "priority": "normal"}
+	for k, v := range want {
+		if meta.Defaults[k] != v {
+			t.Errorf("defaults[%s] = %q, want %q", k, meta.Defaults[k], v)
+		}
+	}
+}

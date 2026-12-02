@@ -165,7 +165,13 @@ func (s *Server) apiMeta(r *http.Request) (any, error) {
 		"statuses":      board.Statuses,
 		"max_upload":    board.MaxAttachment,
 		"timezone":      boardZone(s.Board.Location()),
+		"defaults":      defaultsJSON(s.Board.Config().Defaults),
 	}, nil
+}
+
+// defaultsJSON is board.toml's [defaults] for the New task dialog, which starts from them.
+func defaultsJSON(d board.TaskDefaults) map[string]string {
+	return map[string]string{"status": string(d.Status), "doer": string(d.Doer), "priority": string(d.Priority)}
 }
 
 type milestoneJSON struct {

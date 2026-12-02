@@ -372,15 +372,15 @@
     "semantic_hash": ""
   },
   "internal/server/api.go": {
-    "mtime": 1796212096.070328,
-    "seen": 1796212236.8726919,
-    "ast_hash": "6a9fc1d8a9558db4044609a029ca5830",
+    "mtime": 1796218078.8368113,
+    "seen": 1796218115.420793,
+    "ast_hash": "cc509e2e33106c0b34cb69ab444e6414",
     "semantic_hash": ""
   },
   "internal/server/api_test.go": {
-    "mtime": 1795429242.762165,
-    "seen": 1795429319.0511308,
-    "ast_hash": "de31e29c47eab5caa897fcef27116308",
+    "mtime": 1796218099.939856,
+    "seen": 1796218115.420793,
+    "ast_hash": "c3c106d630f432cfc999a020703d9c4d",
     "semantic_hash": ""
   },
   "internal/server/events.go": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "web/app.js": {
-    "mtime": 1796218036.5942922,
-    "seen": 1796218048.7510457,
-    "ast_hash": "a6da10da6a9d4d6aae02ddfec4ad2cbf",
+    "mtime": 1796218088.8962524,
+    "seen": 1796218115.420793,
+    "ast_hash": "326fc00918a1919f944ad13fa8e096ed",
     "semantic_hash": ""
   },
   "web/embed.go": {

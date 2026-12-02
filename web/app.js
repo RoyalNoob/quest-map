@@ -1866,15 +1866,16 @@ async function onPaste(e) {
 function openNew() {
   if (!state.project) { toast(t("new.need_project"), true); return; }
   $("new-form").reset();
+  setNewSelects({});
   const st = suiteNow();
-  const templates = fillTemplates();
+  fillTemplates();
   $("n-pipeline").replaceChildren(el("option", { value: "" }, t("common.none")), ...st.pipelines.map((pl) => el("option", { value: pl.name }, label("pipeline", pl.name))));
   newTemplate = null;
   $("n-custom").replaceChildren(...customInputs(st.fields || [], {}));
   $("n-custom").hidden = !(st.fields || []).length;
   applyShow("n");
   $("new-dialog").showModal();
-  (templates.length ? $("n-template") : $("n-title")).focus();
+  $("n-title").focus(); // a template only fills the fields left empty, so it can be picked after the title
 }
 
 // fillTemplates lists the suite's templates in the New task dialog and returns them.
@@ -1909,6 +1910,15 @@ async function saveNewAsTemplate() {
 // what the person typed.
 let newTemplate = null;
 
+// setNewSelects sets the New task status, doer and priority from a template, else from board.toml [defaults]
+// (what a task created over MCP gets too).
+function setNewSelects(tpl) {
+  const d = (state.meta && state.meta.defaults) || {};
+  $("n-status").value = tpl.status || d.status || "todo";
+  $("n-doer").value = tpl.doer || d.doer || "person";
+  $("n-priority").value = tpl.priority || d.priority || "normal";
+}
+
 function applyNewTemplate() {
   const prev = newTemplate || {};
   const t = (suiteNow().templates || []).find((x) => x.name === $("n-template").value) || {};
@@ -1920,9 +1930,7 @@ function applyNewTemplate() {
   swap("n-body", prev.body, t.body);
   swap("n-discipline", discShow(prev.discipline), discShow(t.discipline));
   // Selects always have a value: set them only from the template, and back to the default without one.
-  $("n-status").value = t.status || "todo";
-  $("n-doer").value = t.doer || "agent";
-  $("n-priority").value = t.priority || "normal";
+  setNewSelects(t);
   $("n-pipeline").value = t.pipeline && [...$("n-pipeline").options].some((o) => o.value === t.pipeline) ? t.pipeline : "";
   const labels = splitList($("n-labels").value).filter((l) => !(prev.labels || []).includes(l));
   for (const l of t.labels || []) if (!labels.includes(l)) labels.push(l);
