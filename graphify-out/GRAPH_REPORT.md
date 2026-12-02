@@ -1,7 +1,7 @@
 # Graph Report - quest-map  (2026-12-02)
 
 ## Corpus Check
-- 171 files · ~200,515 words
+- 171 files · ~200,599 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 7, .css 4, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `468cb3ad`
+- Built from commit: `4f97c1a0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -497,16 +497,16 @@ Nodes (6): 8.1 Local server, 8.2 Feedback intake listener (opt-in), 8.3 UI, 8.4 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Server` connect `Server` to `add`, `hub`, `index.Watcher`, `Index`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `Service`, `badRequest`, `Project`, `server.go`, `.m5Routes`, `Open`, `time.Duration`, `context.Context`, `.routes`, `Running`, `.handler`, `net/http.Request`, `startWithProject`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **What connects `github.com/RoyalNoob/quest-map` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `quest-map – Spec & Plan` be split into smaller, more focused modules?**
   _Cohesion score 0.09420289855072464 - nodes in this community are weakly interconnected._
 - **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `mcpAgent`, `Open`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `builds` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
 - **Why does `Index` connect `Index` to `Service`, `server.go`, `Open`, `Server`, `newFixture`, `Project`, `fixture`, `index.Watcher`, `.Rebuild`, `board.Record`, `Status`, `docs/docs.go`, `time.Duration`, `.check`, `badRequest`, `Running`, `.termSQL`, `add`, `.MovedTo`, `.refreshLocked`, `.project`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `main.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.0988235294117647 - nodes in this community are weakly interconnected._

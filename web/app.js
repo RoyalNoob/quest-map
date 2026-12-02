@@ -2182,8 +2182,11 @@ function wire() {
     const row = guideRow({ from: [] });
     $("s-guides").append(row);
     row.querySelector("input").focus();
+    $("s-guides-save").disabled = false;
   });
   $("s-guides-save").addEventListener("click", saveGuides);
+  // Guides are the one part of Settings saved by a button: it is on only while there is something to save.
+  $("s-guides").addEventListener("input", () => { $("s-guides-save").disabled = false; });
   $("s-workdir").addEventListener("change", async (e) => {
     const p = projectNow();
     if (!p) return;
@@ -2728,7 +2731,7 @@ function guideRow(g, st) {
     el("div", { class: "guide-row-foot" }, refresh, st ? guideChip(st) : null,
       st && st.files ? el("span", { class: "muted" }, t("settings.guide_files", { n: st.files.length })) : null,
       el("span", { class: "grow" }),
-      el("button", { type: "button", class: "small", onclick: () => row.remove() }, t("settings.guide_remove"))),
+      el("button", { type: "button", class: "small", onclick: () => { row.remove(); $("s-guides-save").disabled = false; } }, t("settings.guide_remove"))),
     st && st.problem ? el("div", { class: "muted small-note" }, st.problem) : null);
   return row;
 }
@@ -2738,7 +2741,8 @@ let focusGuide = "";
 
 async function renderGuideEditor(states) {
   const p = projectNow();
-  for (const id of ["s-guide-add", "s-guides-save"]) $(id).disabled = !p;
+  $("s-guide-add").disabled = !p;
+  $("s-guides-save").disabled = true;
   if (!p) { $("s-guides").replaceChildren(); return; }
   const guides = p.guides || [];
   $("s-guides").replaceChildren(...guides.map((g) => guideRow(g)));
