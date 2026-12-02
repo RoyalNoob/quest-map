@@ -98,6 +98,7 @@ type Index struct {
 	opts Options
 
 	mu         sync.Mutex
+	docsMu     sync.Mutex // one docs folder sync at a time (SyncDocs)
 	spent      map[string]board.Spent
 	broken     map[string]ParseProblem // by path, for files with no good row
 	renumbered []Renumbered
@@ -167,7 +168,7 @@ func Open(path string, b *board.Board, opts Options) (*Index, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(schema + kbSchema); err != nil {
+	if _, err := db.Exec(schema + kbSchema + docsSchema); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("create index: %w", err)
 	}

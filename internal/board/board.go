@@ -98,6 +98,10 @@ type ProjectConfig struct {
 	Milestones []Milestone `toml:"milestones,omitempty"`
 	// ArchiveDoneAfterDays archives done tasks that have not changed for this many days; 0 never does.
 	ArchiveDoneAfterDays int `toml:"archive_done_after_days,omitempty"`
+	// Docs is the project's docs folder, relative to the root of its repository (§4.6); "" means no docs.
+	Docs string `toml:"docs,omitempty"`
+	// DocsRepo is the remote key of the repository that holds Docs, when the project links several.
+	DocsRepo string `toml:"docs_repo,omitempty"`
 }
 
 // CreateProject adds a project folder. slug names the folder (lowercase), key prefixes task ids (uppercase).

@@ -169,6 +169,8 @@ func (s *Service) MCPServer(version string) *mcp.Server {
 	add(srv, s, "kb_find", "Search the knowledge base – answers earlier agents found – before exploring the code. Free words plus tag:, source:, stale:yes|no terms; scope board for every project. Each page says whether it is fresh for your working copy.", s.KBFind)
 	add(srv, s, "kb_show", "Read a knowledge base page: its answer, sources, and whether it is fresh, stale (with the changed files) or unknown.", s.KBShow)
 	add(srv, s, "kb_write", "Create or update a knowledge base page after an answer that took real exploring; sources are the repo files and tasks you checked. recheck: true marks a stale page as still holding; retired hides one.", s.KBWrite)
+	add(srv, s, "docs_find", "Search the project's docs – design docs, specs, guides kept as Markdown in the repository's docs folder – in your working copy. Free words plus tag:, under:folder, links:doc-or-task, unresolved:yes. Docs are read-only here: edit the files and commit.", s.DocsFind)
+	add(srv, s, "docs_show", "Read a project doc: its text, file path, links, backlinks (docs linking to it), children in the folder outline and broken links.", s.DocsShow)
 	add(srv, s, "insights", "Read-only: how well the agent setup works on a project (or one task) – first-pass acceptance, rework, reopened, cost per accepted task, abandonment, review wait, cycle time, coverage – agent tasks next to person tasks, optionally grouped by model, client, discipline, label or milestone.", s.Insights)
 	add(srv, s, "feedback_report", "File a feedback report (game dev: a playtest note) as a backlog task with the project's intake defaults; optional release id and screenshot.", s.Feedback)
 	return srv

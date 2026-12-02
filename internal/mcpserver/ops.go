@@ -244,8 +244,10 @@ type TaskDetail struct {
 	Body string `json:"body,omitempty"`
 	// Knowledge lists the knowledge base pages that name this task as a source (§4.5).
 	Knowledge []string `json:"knowledge,omitempty"`
-	Log       []string `json:"log,omitempty"`
-	Warnings  []string `json:"warnings,omitempty"`
+	// Docs lists the project's docs that link to this task (§4.6), from the caller's working copy.
+	Docs     []string `json:"docs,omitempty"`
+	Log      []string `json:"log,omitempty"`
+	Warnings []string `json:"warnings,omitempty"`
 	// Files are the repo files the task names, in the caller's working copy (git or Lore): what its asset maps
 	// to by the suite's asset resolver (§4.2), then file paths in backticks in the body that exist there.
 	// Empty when the caller is not in a working copy or the mapping is not certain.
@@ -338,6 +340,13 @@ func (s *Service) Show(c Caller, in ShowIn) (string, TaskDetail, error) {
 		for _, pg := range pages {
 			d.Knowledge = append(d.Knowledge, pg.Project+"/"+pg.Slug)
 			fmt.Fprintf(&b, "- %s/%s: %s\n", pg.Project, pg.Slug, pg.Title)
+		}
+	}
+	if ds := s.DocsForTask(c, p, id); len(ds) > 0 {
+		b.WriteString("\nDocs that link to this task:\n")
+		for _, doc := range ds {
+			d.Docs = append(d.Docs, doc.ID)
+			fmt.Fprintf(&b, "- %s: %s (%s)\n", doc.ID, doc.Title, doc.Path)
 		}
 	}
 	for _, w := range warnings {

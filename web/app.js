@@ -230,9 +230,11 @@ const splitList = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 // A small, safe Markdown renderer for previews: everything is escaped first; only images, links, code,
 // headings, emphasis, lists and pipe tables are turned back into markup. Relative attachment links point at /files/.
-function renderMarkdown(src, project, id) {
+function renderMarkdown(src, project, id, linkURL) {
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const url = (u) => {
+    const own = linkURL && linkURL(u); // docs (§4.6) map their own links
+    if (own) return own;
     const m = u.match(/^\.\.\/attachments\/([A-Za-z0-9]+-\d+)\/([^/]+)$/);
     if (m) return "/files/" + encodeURIComponent(project) + "/" + m[1] + "/" + m[2];
     if (/^https?:\/\//i.test(u)) return u;
@@ -1598,6 +1600,7 @@ async function openTask(id) {
   fillDrawer(t);
   loadLocks(t);
   loadTaskKB(t.id);
+  loadTaskDocs(t.id);
   $("drawer").hidden = false;
   setDrawerCollapsed(false); // opening a card means working on it
   document.querySelectorAll(".item.open").forEach((c) => c.classList.remove("open"));
@@ -2611,7 +2614,7 @@ function renderPluginSettings() {
 
 // ---------- knowledge base (§4.5) ----------
 
-const kb = { page: "", editing: false, data: null };
+const kb = { page: "", editing: false, data: null, tab: "pages", doc: "" };
 
 // The server's reasons for "unknown", shown in the chosen language.
 const KB_REASONS = {
@@ -2626,6 +2629,11 @@ function freshBadge(f) {
 }
 
 async function renderKnowledge() {
+  $("kb-tab-pages").classList.toggle("on", kb.tab === "pages");
+  $("kb-tab-docs").classList.toggle("on", kb.tab === "docs");
+  $("kb-retired").parentElement.hidden = $("kb-new").hidden = kb.tab === "docs";
+  $("kb-q").placeholder = t(kb.tab === "docs" ? "docs.search_placeholder" : "kb.search_placeholder");
+  if (kb.tab === "docs") return renderDocs();
   if (!state.project || kb.editing) return;
   const terms = [$("kb-q").value.trim(), $("kb-retired").checked ? "retired:yes" : ""].filter(Boolean).join(" ");
   const res = await api("GET", "/api/kb?" + new URLSearchParams({ project: state.project, q: terms }));
@@ -2721,6 +2729,104 @@ async function loadTaskKB(id) {
   box.replaceChildren(...(pages.length ? pages.map((r) => el("div", { class: "kb-link" },
     el("a", { href: "#", onclick: (e) => { e.preventDefault(); kb.page = r.slug; setView("knowledge"); } }, r.title), " ", freshBadge(r.freshness)))
     : [el("div", { class: "muted" }, t("drawer.kb_none"))]));
+}
+
+// ---------- project docs (§4.6): read-only, from the docs folder in the project's working folder ----------
+
+const docURL = (doc) => `/api/docs/${encodeURIComponent(state.project)}/show?doc=${encodeURIComponent(doc)}`;
+
+async function renderDocs() {
+  if (!state.project) return;
+  const q = $("kb-q").value.trim();
+  const list = $("kb-list");
+  let res;
+  try { res = await api("GET", `/api/docs/${encodeURIComponent(state.project)}?` + new URLSearchParams({ q })); }
+  catch (e) {
+    list.replaceChildren(el("div", { class: "empty" }, e.message));
+    $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, t("docs.setup")));
+    return;
+  }
+  const docs = res.docs || [];
+  list.replaceChildren(...(docs.length ? docs.map((d) => el("button", {
+    // Indented by folder depth when listing the tree (not search results, which are ranked).
+    class: "kb-item" + (d.id === kb.doc ? " on" : "") + (q ? "" : " doc-d" + Math.min(d.id.split("/").length - 1, 4)), "data-doc": d.id, onclick: () => showDoc(d.id), title: d.path,
+  }, el("div", { class: "kb-item-title" }, d.title), el("div", { class: "kb-item-meta muted" }, d.id, ...(d.tags || []).map((x) => el("span", { class: "chip" }, x)))))
+    : [el("div", { class: "empty" }, t(q ? "kb.none_found" : "docs.empty"))]),
+  ...(res.skipped || []).length ? [el("div", { class: "muted small-note" }, t("docs.skipped", { docs: res.skipped.join(", ") }))] : []);
+  if (kb.doc) await showDoc(kb.doc, true);
+  else $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, t("docs.pick")));
+}
+
+// joinPath resolves a relative path against a folder of the docs folder ("" is its top).
+function joinPath(dir, rel) {
+  const out = [];
+  for (const part of ((rel.startsWith("/") ? "" : dir + "/") + rel).split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") out.pop(); else out.push(part);
+  }
+  return out.join("/");
+}
+
+async function showDoc(id, quiet) {
+  let d;
+  try { d = await api("GET", docURL(id)); }
+  catch (e) { if (!quiet) toast(e.message, true); kb.doc = ""; return; }
+  kb.doc = d.id;
+  document.querySelectorAll("#kb-list .kb-item").forEach((n) => n.classList.toggle("on", n.dataset.doc === d.id));
+  const dir = d.id.includes("/") ? d.id.slice(0, d.id.lastIndexOf("/")) : "";
+  const targets = new Map((d.links || []).map((l) => [l.raw, l]));
+  const linkURL = (u) => {
+    let raw;
+    if (u.startsWith("qm:")) raw = decodeURIComponent(u.slice(3));
+    else if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith("#")) return null;
+    else if (!/\.md(#.*)?$/i.test(u)) return `/api/docs/${encodeURIComponent(state.project)}/files/` + joinPath(dir, u).split("/").map(encodeURIComponent).join("/");
+    else { raw = u.replace(/#.*$/, ""); if (!/^[./]/.test(raw)) raw = "./" + raw; }
+    const l = targets.get(raw);
+    return l ? (l.task ? "#task:" + l.task : "#doc:" + l.doc) : null;
+  };
+  // [[target|text]] becomes a Markdown link outside code, so renderMarkdown draws it like any other.
+  let fenced = false;
+  const src = (d.body || "").split("\n").map((line) => {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (fenced) return line;
+    return line.split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/\[\[([^\[\]|]+?)(?:\|([^\[\]]*))?\]\]/g,
+      (_, target, text) => `[${text || target}](qm:${encodeURIComponent(target.split("#")[0].trim())})`))).join("");
+  }).join("\n");
+  const body = el("div", { class: "preview kb-body" });
+  body.innerHTML = renderMarkdown(src, state.project, "", linkURL);
+  body.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href^='#doc:'], a[href^='#task:']");
+    if (!a) return;
+    e.preventDefault();
+    const h = a.getAttribute("href");
+    if (h.startsWith("#task:")) openTask(h.slice(6)); else showDoc(h.slice(5));
+  });
+  const docLink = (x) => el("a", { href: "#", onclick: (e) => { e.preventDefault(); showDoc(x); } }, x);
+  const line = (key, items) => (items && items.length ? el("div", { class: "kb-sources" }, el("span", { class: "muted" }, t(key) + " "),
+    ...items.flatMap((n, i) => (i ? [", ", n] : [n]))) : null);
+  const local = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname);
+  $("kb-page").replaceChildren(...[
+    el("div", { class: "kb-head" }, el("h3", {}, d.title), el("span", { class: "spacer" }),
+      local ? el("button", { class: "small", title: d.path, onclick: () => api("POST", docURL(d.id).replace("/show?", "/open?")).catch((e) => toast(e.message, true)) }, t("docs.open")) : null,
+      d.edit_url ? el("button", { class: "small", title: d.edit_url, onclick: () => window.open(d.edit_url, "_blank", "noopener,noreferrer") }, t("docs.edit_on", { host: new URL(d.edit_url).host })) : null),
+    el("div", { class: "muted kb-checked" }, el("code", {}, d.path), " ", t("docs.read_only")),
+    (d.tags || []).length ? el("div", { class: "chips" }, d.tags.map((x) => el("span", { class: "chip" }, x))) : null,
+    line("docs.under", d.parent ? [docLink(d.parent)] : []),
+    line("docs.children", (d.children || []).map(docLink)),
+    line("docs.backlinks", (d.backlinks || []).map(docLink)),
+    line("docs.broken", (d.unresolved || []).map((x) => el("code", { class: "md-broken" }, x))),
+    body].filter(Boolean));
+}
+
+// loadTaskDocs fills the drawer's Docs section: the project's docs that link to the open task. The section is
+// hidden when there are none (or the project has no docs).
+async function loadTaskDocs(id) {
+  let docs = [];
+  try { docs = await api("GET", "/api/tasks/" + encodeURIComponent(id) + "/docs"); } catch (_) { /* shown as none */ }
+  if (!state.open || state.open.id !== id) return;
+  $("d-docs-sec").hidden = !docs.length;
+  $("d-docs").replaceChildren(...docs.map((d) => el("div", { class: "kb-link" },
+    el("a", { href: "#", title: d.path, onclick: (e) => { e.preventDefault(); kb.tab = "docs"; kb.doc = d.id; setView("knowledge"); } }, d.title))));
 }
 
 // ---------- insights (§8.4) ----------
@@ -2952,6 +3058,9 @@ function wireViews() {
   $("kb-q").addEventListener("keydown", (e) => { if (e.key === "Escape") e.target.blur(); e.stopPropagation(); });
   $("kb-retired").addEventListener("change", () => renderKnowledge().catch((e) => toast(e.message, true)));
   $("kb-new").addEventListener("click", () => { kb.page = ""; editPage(null); });
+  for (const tab of ["pages", "docs"]) {
+    $("kb-tab-" + tab).addEventListener("click", () => { kb.tab = tab; kb.editing = false; $("kb-q").value = ""; renderKnowledge().catch((e) => toast(e.message, true)); });
+  }
 }
 
 main();

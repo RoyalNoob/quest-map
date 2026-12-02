@@ -114,6 +114,24 @@ write and fix pages too.
 
 Pages are Markdown files in `projects/<project>/kb/`.
 
+### Docs
+
+The **Docs** tab shows the project's design docs, specs and guides: Markdown files in a docs folder of the
+project's own repository, which stays their only home. Set it up once:
+
+1. In `projects/<project>/project.toml`, add `docs = "Docs"` (the folder, relative to the repository root).
+2. Set the project's working folder in Settings (a clone of that repository on this machine). Agents read the
+   docs from their own working copy, so they see their branch, uncommitted edits included.
+
+In the tab:
+- The list is the folder tree; a folder's `README.md` or `index.md` is the page above the other files there.
+  Search takes plain words, `tag:design`, `under:level`, `links:RPG-12` and `unresolved:yes`.
+- Links: `[[design/combat]]`, `[[combat]]` (a unique file name), `[[RPG-12]]` (a task) and ordinary relative
+  links like `[combat](design/combat.md)`. A doc shows what links to it, its children and its broken links.
+  Tasks list the docs that link to them in the drawer.
+- Docs are **read-only** here. **Open in editor** opens the file on this machine; **Edit on github.com** (or
+  gitlab.com) opens the file's edit page for the current branch. Commit doc changes like any other change.
+
 ## Plugins and Reports
 
 Plugins add views to the top bar. They are off until you turn them on in **Settings → Plugins on this

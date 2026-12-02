@@ -123,6 +123,10 @@
 <main id="knowledge-view" class="view" hidden>
   <div class="view-head">
     <h2 data-i18n="nav.knowledge">Knowledge</h2>
+    <div class="kb-tabs" role="tablist">
+      <button id="kb-tab-pages" class="small on" role="tab" data-i18n="kb.tab_pages">Pages</button>
+      <button id="kb-tab-docs" class="small" role="tab" data-i18n="kb.tab_docs">Docs</button>
+    </div>
     <input id="kb-q" type="search" spellcheck="false" autocomplete="off" class="kb-q"
       data-i18n-placeholder="kb.search_placeholder" placeholder="Search pages  e.g. bridge collision tag:physics stale:yes">
     <label class="inline"><input type="checkbox" id="kb-retired"> <span data-i18n="kb.show_retired">Show retired</span></label>
@@ -224,6 +228,11 @@
     <section>
       <h3 data-i18n="drawer.knowledge">Knowledge</h3>
       <div id="d-kb"></div>
+    </section>
+
+    <section id="d-docs-sec" hidden>
+      <h3 data-i18n="drawer.docs">Docs</h3>
+      <div id="d-docs"></div>
     </section>
 
     <section>

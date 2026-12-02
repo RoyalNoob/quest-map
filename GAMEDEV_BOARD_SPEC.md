@@ -570,15 +570,16 @@ Which copy is read:
 - Docs are read from a **working copy** of that repository on this machine: the caller's (an agent's working
   folder, when its remote is the docs repository) or, for the web UI and other callers, the project's working
   folder (Settings, else where an agent last worked, §6). Without one, docs say so and are empty.
-- Each working copy is indexed on its own (`docs` table and `docs_fts`, trigram like `kb_fts`, keyed by
-  working copy), the watcher follows the docs folder of every working copy it has seen, and an agent on a
-  branch sees that branch's docs. Uncommitted edits count: the files on disk are the truth.
+- Each docs folder is indexed on its own (`docs` table and `docs_fts`, trigram like `kb_fts`, keyed by the
+  folder's path), so an agent on a branch sees that branch's docs. Every read walks the folder and re-reads
+  only files whose size or modification time changed, so uncommitted edits count at once – the files on disk
+  are the truth – and no watcher is needed.
 - Git and Lore are the same here: only files are read, never history.
 
 A doc:
 - Every `.md` file under the docs folder, except hidden files and folders. Its id is its path in the folder
-  without `.md` (`design/combat`), with `/` on every OS. Files over 1 MB are skipped and listed in
-  `GET /api/warnings` (`docs`). Symlinks that leave the docs folder are not followed.
+  without `.md` (`design/combat`), with `/` on every OS. Files over 1 MB are skipped and named in the
+  `docs_find` reply and the Docs tab. Symlinks are not followed.
 - Front matter is optional and never required: `title` (else the first `# heading`, else the file name),
   `tags`, and any other keys, kept as they are. Pages without front matter are normal docs.
 - **Outline** is the folder tree: a folder's `README.md` or `index.md` is that folder's page, the other files
@@ -587,10 +588,11 @@ A doc:
 Links:
 - `[[design/combat]]`, `[[combat]]` (when one doc has that file name), `[[RPG-40]]` (a task, any project on the
   board) and `[[target|text]]`; also ordinary relative Markdown links to `.md` files
-  (`[combat](design/combat.md)`), so links keep working on the git host. Links in code are ignored. The index
-  keeps the links per working copy.
-- **Backlinks**: a doc lists the docs that link to it; `task_show` and the task drawer list the docs that link
-  to the task (from the caller's working copy, as for files and locks, §6).
+  (`[combat](design/combat.md)`), so links keep working on the git host. Links in code are ignored, and so
+  are Markdown links that leave the docs folder (repository files, not docs). The index keeps the links per
+  docs folder.
+- **Backlinks**: a doc lists the docs that link to it; `task_show` and the task drawer list the docs of the
+  task's project that link to the task (from the caller's working copy, as for files and locks, §6).
 - A link to no doc or task is **unresolved**: shown in the doc reply and the UI as a broken link; `docs_find
   unresolved:yes` lists them. quest-map never rewrites a link; a moved file shows its old links as broken
   until someone fixes them.
@@ -601,7 +603,7 @@ Editing:
 - Agents edit docs as files in their own working copy, with their own tools, and commit as usual. There is no
   MCP write tool: the repository's review and history are the only write path.
 - **quest-map never writes docs.** The web UI is read-only and hands editing to the person's own tools:
-  - **Open in editor**: `POST /api/docs/<project>/<id>/open` makes the server open that file of the project's
+  - **Open in editor**: `POST /api/docs/<project>/open?doc=<id>` makes the server open that file of the project's
     working folder with the OS default app for `.md` (Windows: `ShellExecute`; Linux: `xdg-open`; no shell,
     the path is resolved and checked to be a `.md` file inside the docs folder). Only for requests from the
     machine the server runs on (loopback); elsewhere the button is hidden.
@@ -617,12 +619,13 @@ Tools and UI:
   `docs_show` (text, front matter, links, backlinks, children, unresolved links; with the repository-relative
   path, so the agent can open the file itself). Server instructions: read the project's docs before design
   work; change a doc only when asked to, in the repository.
-- REST: `GET /api/docs/<project>?q=`, `GET /api/docs/<project>/<id>`, `POST …/<id>/open`. Images a doc links
-  inside the docs folder (PNG, JPEG, GIF, WebP) are served by `GET /api/docs/<project>/files/<path>`; no other
-  file types, nothing outside the folder.
+- REST: `GET /api/docs/<project>?q=`, `GET /api/docs/<project>/show?doc=<id>`, `POST …/open?doc=<id>`,
+  `GET /api/tasks/<id>/docs`. Images a doc links inside the docs folder (PNG, JPEG, GIF, WebP, sniffed) are
+  served by `GET /api/docs/<project>/files/<path>`; no other file types, no hidden or symlinked path, nothing
+  outside the folder.
 - The Knowledge view gets a Docs tab: the folder tree, search, rendered docs with clickable links and images,
-  a backlinks section, and the Open in editor / Edit on <host> buttons. A doc changed on disk re-renders
-  when the watcher sees it.
+  a backlinks section, and the Open in editor / Edit on <host> buttons. A doc is re-read whenever it or the
+  list is shown. The task drawer has a Docs section, hidden when no doc links to the task.
 
 Not in M12: docs kept on the board, links across projects, a link-graph view (a plugin, once the plugin API
 can read docs), reading docs from a revision other than the working copy.
@@ -1283,8 +1286,8 @@ After v1:
 - §4.6: `docs` in `project.toml`, a docs index per working copy with the watcher, folder outline, `[[links]]`
   and relative Markdown links to docs and tasks, backlinks, unresolved links, `docs_find` / `docs_show`, REST
   with docs images, the read-only Docs tab with Open in editor and Edit on <host>.
-- Done when: in a real git repo with `Docs/`, a doc added by hand is found by `docs_find` after the watcher
-  runs (uncommitted); its links to a doc, a task and a missing doc show as a backlink on the doc, a doc in
+- Done when: in a real git repo with `Docs/`, a doc added by hand is found by the next `docs_find`
+  (uncommitted); its links to a doc, a task and a missing doc show as a backlink on the doc, a doc in
   `task_show` and an unresolved link; a second working copy on another branch sees its own docs; Open in
   editor refuses a non-loopback request and any path that is not a `.md` file in the docs folder; a
   github.com remote gives the right edit link for the current branch; nothing is written to the repo or the

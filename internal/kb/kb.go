@@ -377,3 +377,16 @@ func Find(ix *index.Index, q Query, workdir func(project string) string) ([]Resu
 
 // ErrNoTitle is returned for a new page without a title.
 var ErrNoTitle = errors.New("a new page needs a title")
+
+// Branch returns the current branch of the git working copy holding dir; "" when detached or not in git.
+func Branch(dir string) string {
+	root := vcs.GitRoot(dir)
+	if root == "" {
+		return ""
+	}
+	b, err := git(root, "rev-parse", "--abbrev-ref", "HEAD")
+	if err != nil || b == "HEAD" {
+		return ""
+	}
+	return b
+}

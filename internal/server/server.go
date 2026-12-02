@@ -338,6 +338,7 @@ func (s *Server) handler() http.Handler {
 	s.insightsRoutes(mux)
 	s.i18nRoutes(mux)
 	s.kbRoutes(mux)
+	s.docsRoutes(mux)
 	s.projectRoutes(mux)
 	s.uiRoutes(mux)
 	s.pluginRoutes(mux)
