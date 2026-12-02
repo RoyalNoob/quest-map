@@ -552,6 +552,52 @@ How it is built (M9):
 - REST: `GET /api/kb?project=&q=`, `POST /api/kb/<project>` (create from the title), `GET`/`PUT
   /api/kb/<project>/<slug>` (with `version`, 409 on a stale edit), `GET /api/tasks/<id>/kb`. The UI key is `k`.
 
+### 4.6 Project docs (after v1, M12)
+
+Teams also keep documents people write and agents read: design docs, pillars, specs, style guides. These go
+into the knowledge base as a second kind of page, with links between pages and tasks and an outline, like
+Markdown note tools (IWE, basic-memory). It is core, not a plugin: agents need the docs through MCP, docs stay
+Markdown files on the board that any editor can open, and plugins add no tools and only see their own storage
+(§8.5).
+
+Page front matter adds two keys (§4.5 otherwise unchanged):
+
+```markdown
+---
+title: Combat pillars
+kind: doc                 # answer (default, §4.5) or doc
+parent: game-design       # optional: slug of the page this one sits under
+tags: [design]
+---
+
+Every fight is readable at a glance. See [[enemy-roster]] and [[RPG-40]].
+```
+
+Rules:
+- **`kind: doc`** pages are not a cache: no freshness check, never `stale`, ranked by search alone. `sources`
+  are allowed and shown as related files and tasks. `retired` hides a doc as it does an answer. A missing or
+  unknown `kind` reads as `answer`, so existing pages do not change.
+- **Links**: `[[slug]]` links a page of the same project, `[[KEY-n]]` a task (any project on the board),
+  `[[slug|text]]` shows other text. Links inside code spans and code blocks are ignored. The index keeps a
+  `kb_links` table (page, target), rebuilt from the page on every write or watcher event.
+  - A link to no page or task is **unresolved**: `kb_write` names it in the reply (the page is still written),
+    `kb_show` lists it, and the UI shows it as a broken link.
+  - **Backlinks**: `kb_show` lists the pages that link to the page; `task_show` and the task drawer list the
+    pages that link to the task, next to those that name it as a source.
+  - Renaming a page does not rewrite links to it; they show as unresolved until someone fixes them.
+- **Outline**: `parent` puts a page under another page of the same project, for either kind. A write that
+  makes a cycle or names a missing parent is refused with the reason. `kb_show` lists the children. Pages
+  without a parent are top level. A long doc is split into child pages: the 64 KB body limit stays.
+- MCP: `kb_write` takes `kind` and `parent`; `kb_find` adds the terms `kind:`, `parent:` (direct children)
+  and `links:` (pages linking to a page or task). Server instructions: read the project's docs before design
+  work; write or change a doc only when asked to.
+- REST adds `links`, `backlinks`, `children` and `unresolved` to the page reply. The Knowledge view gets a
+  tree (by `parent`, docs first), a `kind` filter, clickable links, a backlinks section and an "add child
+  page" action; a `[[` in the editor suggests page titles and task ids.
+
+Not in M12: indexing an existing docs folder in the game repository (read-only docs from the working copy),
+a link-graph view (a plugin, once the plugin API can read pages), links across projects.
+
 ---
 
 ## 5. VCS detection
@@ -1158,6 +1204,14 @@ After v1:
 - Done when: a person builds a canvas with pasted images, notes and task cards that show live status; two
   board copies that moved different items merge with no conflict and show both changes; "make a task" opens
   the filled New task dialog.
+
+**M12 – Project docs**
+- §4.6: `kind: doc` pages, `[[links]]` to pages and tasks with the `kb_links` index, backlinks, unresolved
+  links, `parent` outline with cycle checks, the new `kb_find` terms, the Knowledge view tree and link editing.
+- Done when: an agent writes a doc with a child page and links to a page, a task and a missing page, and gets
+  the missing link named; `kb_show` of the target lists the backlink and `task_show` lists the page; a doc is
+  never reported stale after its sources change; a hand-edited link is in the backlinks after the watcher
+  runs; a `parent` cycle is refused; existing answer pages behave as before.
 
 ---
 
