@@ -13,7 +13,7 @@ import (
 // CleanRepoPath checks a path that must stay inside the repository (relative, no "..", no drive) and returns it
 // cleaned with /. "" stays "".
 func CleanRepoPath(raw string) (string, error) {
-	s := strings.TrimSpace(filepath.ToSlash(raw))
+	s := strings.TrimSpace(strings.ReplaceAll(raw, `\`, "/")) // a path typed on Windows, on any server
 	if s == "" {
 		return "", nil
 	}

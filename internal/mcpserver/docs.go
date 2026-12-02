@@ -28,7 +28,7 @@ type DocsPlace struct {
 // DocsFolder finds the docs folder of p for the caller.
 func (s *Service) DocsFolder(c Caller, p *board.Project) (DocsPlace, error) {
 	cfg := p.Config()
-	rel := strings.TrimSpace(filepath.ToSlash(cfg.Docs))
+	rel := strings.TrimSpace(strings.ReplaceAll(cfg.Docs, `\`, "/"))
 	if rel == "" {
 		return DocsPlace{}, errorf("project %s has no docs folder: set docs = \"Docs\" (a folder in its repository) in its project.toml", p.Key())
 	}

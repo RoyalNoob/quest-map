@@ -312,15 +312,15 @@
     "semantic_hash": ""
   },
   "internal/vcs/exec_other.go": {
-    "mtime": 1795167702.4953806,
-    "seen": 1795177671.5679495,
-    "ast_hash": "83a8395d74c4f4a2a3e47145f943d711",
+    "mtime": 1796215563.9925015,
+    "seen": 1796215749.950139,
+    "ast_hash": "fe04158db2f099b58637eb88d981fdc9",
     "semantic_hash": ""
   },
   "internal/vcs/exec_windows.go": {
-    "mtime": 1795167702.4953806,
-    "seen": 1795177671.5679495,
-    "ast_hash": "5be3e82e64fee1ad8fc2dd85250f8ed3",
+    "mtime": 1796215563.993502,
+    "seen": 1796215749.950139,
+    "ast_hash": "cb10288d33ced28bb1af33822df00867",
     "semantic_hash": ""
   },
   "internal/vcs/git.go": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "internal/adapter/locks.go": {
-    "mtime": 1795429242.104347,
-    "seen": 1795429319.0511308,
-    "ast_hash": "40cc8f1ca58638c02317ce34a687056b",
+    "mtime": 1796215581.2321877,
+    "seen": 1796215749.950139,
+    "ast_hash": "7aefd53b70641e207fa034a9f0703adf",
     "semantic_hash": ""
   },
   "internal/adapter/locks_test.go": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "internal/mcpserver/docs.go": {
-    "mtime": 1796208735.9123206,
-    "seen": 1796208780.8782218,
-    "ast_hash": "5c40a7acda94fa08db9888c59bbedfe3",
+    "mtime": 1796215581.2531881,
+    "seen": 1796215749.950139,
+    "ast_hash": "1e9e2b32857d9b169d89ba52cea90a76",
     "semantic_hash": ""
   },
   "internal/mcpserver/docs_test.go": {
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "internal/kb/guides.go": {
-    "mtime": 1796209872.879491,
-    "seen": 1796209921.9830863,
-    "ast_hash": "20e50174abf04e87ee94b24e44c47943",
+    "mtime": 1796215581.2646976,
+    "seen": 1796215749.950139,
+    "ast_hash": "7ac45955885abbe0ec15b479f957cc6e",
     "semantic_hash": ""
   },
   "internal/mcpserver/guides.go": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "internal/board/docsconfig.go": {
-    "mtime": 1796212096.3968897,
-    "seen": 1796212236.8726919,
-    "ast_hash": "81af2b089a609a90fd6c3a499b87dddc",
+    "mtime": 1796215581.2431884,
+    "seen": 1796215749.950139,
+    "ast_hash": "4356eb7141f289c9490a37e58bbc348d",
     "semantic_hash": ""
   },
   "internal/mcpserver/docsgraph.go": {
@@ -1029,6 +1029,18 @@
     "mtime": 1796214800.3232493,
     "seen": 1796214852.1669989,
     "ast_hash": "144df745563487c7ca63f1fdeeb7069a",
+    "semantic_hash": ""
+  },
+  "internal/board/docsconfig_test.go": {
+    "mtime": 1796215570.5076394,
+    "seen": 1796215749.950139,
+    "ast_hash": "7bc1a11e678327673e2e1d4c0c9a721f",
+    "semantic_hash": ""
+  },
+  "internal/vcs/exec_windows_test.go": {
+    "mtime": 1796215551.489491,
+    "seen": 1796215749.950139,
+    "ast_hash": "7bdceb9eeadd397d983c1fe88a4008ac",
     "semantic_hash": ""
   }
 }

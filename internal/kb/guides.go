@@ -19,7 +19,7 @@ const MaxGuideFiles = 200
 func MatchFrom(root string, from []string) ([]string, error) {
 	seen := map[string]bool{}
 	for _, raw := range from {
-		pat := strings.TrimSpace(filepath.ToSlash(raw))
+		pat := strings.TrimSpace(strings.ReplaceAll(raw, `\`, "/"))
 		clean := path.Clean(pat)
 		if pat == "" || path.IsAbs(pat) || filepath.IsAbs(raw) || strings.Contains(pat, ":") || clean == ".." || strings.HasPrefix(clean, "../") {
 			return nil, fmt.Errorf("from %q must be a path inside the repository (relative, no ..)", raw)

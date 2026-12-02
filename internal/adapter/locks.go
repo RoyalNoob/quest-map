@@ -40,7 +40,7 @@ var runCmd = func(ctx context.Context, dir string, env []string, name string, ar
 	vcs.HideWindow(cmd)
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
-	err := cmd.Run()
+	err := vcs.RunTree(cmd)
 	return out.Bytes(), errb.Bytes(), err
 }
 
