@@ -2636,7 +2636,7 @@ function renderPluginSettings() {
 
 // ---------- knowledge base (§4.5) ----------
 
-const kb = { page: "", editing: false, data: null, tab: "pages", doc: "" };
+const kb = { page: "", editing: false, data: null, tab: "pages", doc: "", graph: false, depth: 1, folder: null };
 
 // The server's reasons for "unknown", shown in the chosen language.
 const KB_REASONS = {
@@ -2864,13 +2864,14 @@ async function renderDocs() {
     return;
   }
   const docs = res.docs || [];
-  list.replaceChildren(...(docs.length ? docs.map((d) => el("button", {
+  list.replaceChildren(q || !docs.length ? "" : folderGraphBar(docs), ...(docs.length ? docs.map((d) => el("button", {
     // Indented by folder depth when listing the tree (not search results, which are ranked).
     class: "kb-item" + (d.id === kb.doc ? " on" : "") + (q ? "" : " doc-d" + Math.min(d.id.split("/").length - 1, 4)), "data-doc": d.id, onclick: () => showDoc(d.id), title: d.path,
   }, el("div", { class: "kb-item-title" }, d.title), el("div", { class: "kb-item-meta muted" }, d.id, ...(d.tags || []).map((x) => el("span", { class: "chip" }, x)))))
     : [el("div", { class: "empty" }, t(q ? "kb.none_found" : "docs.empty"))]),
   ...(res.skipped || []).length ? [el("div", { class: "muted small-note" }, t("docs.skipped", { docs: res.skipped.join(", ") }))] : []);
-  if (kb.doc) await showDoc(kb.doc, true);
+  if (kb.folder) await showFolderGraph();
+  else if (kb.doc) await showDoc(kb.doc, true);
   else $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, t("docs.pick")));
 }
 
@@ -2889,6 +2890,7 @@ async function showDoc(id, quiet) {
   try { d = await api("GET", docURL(id)); }
   catch (e) { if (!quiet) toast(e.message, true); kb.doc = ""; return; }
   kb.doc = d.id;
+  kb.folder = null;
   document.querySelectorAll("#kb-list .kb-item").forEach((n) => n.classList.toggle("on", n.dataset.doc === d.id));
   const dir = d.id.includes("/") ? d.id.slice(0, d.id.lastIndexOf("/")) : "";
   const targets = new Map((d.links || []).map((l) => [l.raw, l]));
@@ -2925,14 +2927,198 @@ async function showDoc(id, quiet) {
   $("kb-page").replaceChildren(...[
     el("div", { class: "kb-head" }, el("h3", {}, d.title), el("span", { class: "spacer" }),
       local ? el("button", { class: "small", title: d.path, onclick: () => api("POST", docURL(d.id).replace("/show?", "/open?")).catch((e) => toast(e.message, true)) }, t("docs.open")) : null,
-      d.edit_url ? el("button", { class: "small", title: d.edit_url, onclick: () => window.open(d.edit_url, "_blank", "noopener,noreferrer") }, t("docs.edit_on", { host: new URL(d.edit_url).host })) : null),
+      d.edit_url ? el("button", { class: "small", title: d.edit_url, onclick: () => window.open(d.edit_url, "_blank", "noopener,noreferrer") }, t("docs.edit_on", { host: new URL(d.edit_url).host })) : null,
+      el("button", { class: "small toggle" + (kb.graph ? " on" : ""), "aria-pressed": String(kb.graph), onclick: () => { kb.graph = !kb.graph; showDoc(d.id); } }, t("graph.toggle"))),
     el("div", { class: "muted kb-checked" }, el("code", {}, d.path), " ", t("docs.read_only")),
     (d.tags || []).length ? el("div", { class: "chips" }, d.tags.map((x) => el("span", { class: "chip" }, x))) : null,
     line("docs.under", d.parent ? [docLink(d.parent)] : []),
     line("docs.children", (d.children || []).map(docLink)),
     line("docs.backlinks", (d.backlinks || []).map(docLink)),
     line("docs.broken", (d.unresolved || []).map((x) => el("code", { class: "md-broken" }, x))),
-    body].filter(Boolean));
+    kb.graph ? graphBox({ doc: d.id, depth: kb.depth }, el("label", { class: "inline" }, t("graph.depth") + " ",
+      el("select", { onchange: (e) => { kb.depth = +e.target.value; showDoc(d.id); } },
+        [1, 2].map((n) => el("option", { value: n, selected: n === kb.depth }, String(n)))))) : body].filter(Boolean));
+}
+
+// ---------- docs graph (§4.8): the docs index's links drawn as SVG; nothing stored ----------
+
+// folderGraphBar draws the folder graph's controls above the docs list: which folder, orphans only, hide tasks.
+function folderGraphBar(docs) {
+  const folders = [...new Set(docs.flatMap((d) => d.id.split("/").slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join("/"))))].sort();
+  const f = kb.folder || { under: "", orphans: false, notasks: false };
+  const under = el("select", {}, el("option", { value: "" }, t("graph.all")), folders.map((x) => el("option", { value: x, selected: x === f.under }, x)));
+  const orphans = el("input", { type: "checkbox", checked: f.orphans });
+  const notasks = el("input", { type: "checkbox", checked: f.notasks });
+  const go = () => { kb.folder = { under: under.value, orphans: orphans.checked, notasks: notasks.checked }; kb.doc = "";
+    document.querySelectorAll("#kb-list .kb-item").forEach((n) => n.classList.remove("on")); showFolderGraph(); };
+  for (const x of [under, orphans, notasks]) x.addEventListener("change", () => { if (kb.folder) go(); });
+  return el("div", { class: "graph-bar" }, el("button", { class: "small" + (kb.folder ? " primary" : ""), onclick: go }, t("graph.folder")), under,
+    el("label", { class: "inline" }, orphans, " ", t("graph.orphans")), el("label", { class: "inline" }, notasks, " ", t("graph.no_tasks")));
+}
+
+async function showFolderGraph() {
+  const f = kb.folder;
+  $("kb-page").replaceChildren(el("div", { class: "kb-head" }, el("h3", {}, f.under || t("graph.all")), el("span", { class: "spacer" }),
+    el("button", { class: "small", onclick: () => { kb.folder = null; renderDocs(); } }, t("graph.close"))),
+  graphBox({ under: f.under, orphans: f.orphans ? "yes" : "", tasks: f.notasks ? "no" : "" }));
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, ...children) {
+  const n = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) n.setAttribute(k, v);
+  n.append(...children.flat().filter((c) => c != null));
+  return n;
+}
+
+// hash01 is a stable number in [0, 1) from a string: the same graph starts, and so settles, the same way.
+function hash01(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967296;
+}
+
+// layoutGraph places nodes with a plain force layout run to rest up front (no animation): edges pull, nodes
+// push apart, a weak pull keeps it centred. The centre node stays at 0,0. ponytail: O(n²) per step, fine to 300 nodes.
+function layoutGraph(nodes, edges) {
+  const pos = new Map(nodes.map((n) => {
+    const a = hash01(n.id) * 2 * Math.PI, r = 80 + hash01(n.id + "r") * 160;
+    return [n.id, { x: n.center ? 0 : Math.cos(a) * r, y: n.center ? 0 : Math.sin(a) * r }];
+  }));
+  const ps = nodes.map((n) => pos.get(n.id));
+  const at = new Map(nodes.map((n, i) => [n.id, i]));
+  const links = edges.filter((e) => at.has(e.from) && at.has(e.to)).map((e) => [at.get(e.from), at.get(e.to)]);
+  const L = 90;
+  for (let step = 0, heat = 30; step < 300; step++, heat *= 0.985) {
+    const d = ps.map(() => ({ x: 0, y: 0 }));
+    for (let i = 0; i < ps.length; i++) {
+      for (let j = i + 1; j < ps.length; j++) {
+        let dx = ps[i].x - ps[j].x, dy = ps[i].y - ps[j].y;
+        const d2 = Math.max(dx * dx + dy * dy, 1), f = (0.15 * L * L) / d2;
+        d[i].x += dx * f; d[i].y += dy * f; d[j].x -= dx * f; d[j].y -= dy * f;
+      }
+      d[i].x -= ps[i].x * 0.08; d[i].y -= ps[i].y * 0.08;
+    }
+    for (const [ia, ib] of links) {
+      const a = ps[ia], b = ps[ib];
+      const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1, f = (dist - L) / dist * 0.4;
+      d[ia].x += dx * f; d[ia].y += dy * f; d[ib].x -= dx * f; d[ib].y -= dy * f;
+    }
+    ps.forEach((p, i) => {
+      if (nodes[i].center) return;
+      const m = Math.hypot(d[i].x, d[i].y) || 1, k = Math.min(m, heat) / m;
+      p.x += d[i].x * k; p.y += d[i].y * k;
+    });
+  }
+  return pos;
+}
+
+// graphBox loads a graph (query: doc and depth, or under, orphans and tasks) and draws it with its controls.
+function graphBox(query, ...controls) {
+  const box = el("div", { class: "graph-box" });
+  const fit = el("button", { class: "small", disabled: true }, t("graph.fit"));
+  const wrap = el("div", {}, el("div", { class: "graph-tools" }, ...controls, fit), box);
+  const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== "" && v != null));
+  api("GET", `/api/docs/${encodeURIComponent(state.project)}/graph?` + params).then((g) => {
+    if (g.truncated) return box.replaceChildren(el("div", { class: "muted kb-hint" }, t("graph.too_big", { n: g.total, max: 300 })));
+    if (!g.nodes.length) return box.replaceChildren(el("div", { class: "muted kb-hint" }, t("graph.empty")));
+    drawGraph(box, g, fit);
+  }).catch((e) => box.replaceChildren(el("div", { class: "empty" }, e.message)));
+  return wrap;
+}
+
+function drawGraph(box, g, fit) {
+  const pos = layoutGraph(g.nodes, g.edges);
+  const R = (n) => (n.center ? 11 : n.index ? 9 : n.kind === "doc" ? 7 : 6);
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const edgeEls = g.edges.filter((e) => pos.has(e.from) && pos.has(e.to)).map((e) => ({ e, line: svgEl("line", { class: "g-edge " + e.kind, "marker-end": e.kind === "link" ? "url(#g-arrow)" : null }) }));
+  const place = ({ e, line }) => {
+    const a = pos.get(e.from), b = pos.get(e.to), r = R(byId.get(e.to)) + 3;
+    const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1;
+    line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+    line.setAttribute("x2", b.x - (dx / dist) * r); line.setAttribute("y2", b.y - (dy / dist) * r);
+  };
+  const short = (s) => (s.length > 28 ? s.slice(0, 27) + "…" : s);
+  const nodeEls = g.nodes.map((n) => {
+    const tip = n.kind === "task" ? `${n.ref}: ${n.title} (${label("status", n.status || "")})` : n.kind === "broken" ? t("graph.broken", { link: n.ref }) : `${n.title} (${n.ref})`;
+    const shape = n.kind === "task" ? svgEl("rect", { x: -6, y: -6, width: 12, height: 12, rx: 2 }) : svgEl("circle", { r: R(n) });
+    const grp = svgEl("g", { class: `g-node ${n.kind}${n.center ? " center" : ""}${n.index ? " index" : ""}${n.status ? " s-" + n.status : ""}`, tabindex: n.kind === "broken" ? null : 0 },
+      svgEl("title", {}, tip), shape);
+    // Labels sit in a layer under the edges, so a label never hides an arrowhead.
+    const text = svgEl("text", { class: "g-label" + (n.kind === "broken" ? " broken" : "") + (n.status === "done" ? " done" : ""), y: R(n) + 12 }, short(n.kind === "task" ? n.ref : n.title));
+    return { n, grp, text };
+  });
+  const moveNode = ({ n, grp, text }) => {
+    const p = pos.get(n.id);
+    grp.setAttribute("transform", `translate(${p.x},${p.y})`);
+    text.setAttribute("transform", `translate(${p.x},${p.y})`);
+  };
+  edgeEls.forEach(place);
+  nodeEls.forEach(moveNode);
+  const svg = svgEl("svg", { class: "graph", role: "img", "aria-label": t("graph.toggle") },
+    svgEl("defs", {}, svgEl("marker", { id: "g-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" },
+      svgEl("path", { d: "M0,0 L10,5 L0,10 z", class: "g-arrow" }))),
+    ...nodeEls.map((x) => x.text), ...edgeEls.map((x) => x.line), ...nodeEls.map((x) => x.grp));
+  let vb;
+  const setVB = () => svg.setAttribute("viewBox", vb.join(" "));
+  // Fit shows every node, never zoomed in past 1:1 (a small graph stays at its natural size, centred).
+  const fitView = () => {
+    const xs = [...pos.values()].map((p) => p.x), ys = [...pos.values()].map((p) => p.y), pad = 50;
+    const r = svg.getBoundingClientRect();
+    const w = Math.max(Math.max(...xs) - Math.min(...xs) + 2 * pad, r.width), h = Math.max(Math.max(...ys) - Math.min(...ys) + 2 * pad + 14, r.height);
+    vb = [(Math.max(...xs) + Math.min(...xs)) / 2 - w / 2, (Math.max(...ys) + Math.min(...ys) + 14) / 2 - h / 2, w, h];
+    setVB();
+  };
+  fit.onclick = fitView;
+  const toGraph = (ev) => {
+    const r = svg.getBoundingClientRect(), s = Math.max(vb[2] / r.width, vb[3] / r.height);
+    // preserveAspectRatio centres the view box: undo the letterbox offset.
+    return { x: vb[0] + (ev.clientX - r.left - (r.width - vb[2] / s) / 2) * s, y: vb[1] + (ev.clientY - r.top - (r.height - vb[3] / s) / 2) * s, s };
+  };
+  svg.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const p = toGraph(ev), k = ev.deltaY > 0 ? 1.15 : 1 / 1.15;
+    vb = [p.x - (p.x - vb[0]) * k, p.y - (p.y - vb[1]) * k, vb[2] * k, vb[3] * k];
+    setVB();
+  }, { passive: false });
+  // Drag a node to move it, the background to pan; a press that does not move is a click.
+  let drag = null;
+  svg.addEventListener("pointerdown", (ev) => {
+    const grp = ev.target.closest(".g-node");
+    const item = grp && nodeEls.find((x) => x.grp === grp);
+    drag = { item, start: toGraph(ev), vb0: vb.slice(), moved: false, x: ev.clientX, y: ev.clientY };
+    svg.setPointerCapture(ev.pointerId);
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 3) drag.moved = true;
+    if (!drag.moved) return;
+    if (drag.item) {
+      const p = toGraph(ev), q = pos.get(drag.item.n.id);
+      q.x = p.x; q.y = p.y;
+      moveNode(drag.item);
+      edgeEls.filter(({ e }) => e.from === drag.item.n.id || e.to === drag.item.n.id).forEach(place);
+    } else {
+      const s = drag.start.s;
+      vb = [drag.vb0[0] - (ev.clientX - drag.x) * s, drag.vb0[1] - (ev.clientY - drag.y) * s, vb[2], vb[3]];
+      setVB();
+    }
+  });
+  const open = (n) => {
+    if (n.kind === "task") openTask(n.ref);
+    else if (n.kind === "doc") { kb.graph = kb.graph || !!kb.folder; showDoc(n.ref); }
+  };
+  svg.addEventListener("pointerup", () => {
+    if (drag && !drag.moved && drag.item) open(drag.item.n);
+    drag = null;
+  });
+  svg.addEventListener("keydown", (ev) => {
+    const item = ev.key === "Enter" && nodeEls.find((x) => x.grp === ev.target);
+    if (item) open(item.n);
+  });
+  box.replaceChildren(svg);
+  fitView();
+  fit.disabled = false;
 }
 
 // loadTaskDocs fills the drawer's Docs section: the project's docs that link to the open task. The section is

@@ -21,6 +21,7 @@ func (s *Server) docsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/docs/{project}", s.api(s.apiDocsFind))
 	mux.HandleFunc("PUT /api/projects/{project}/docs", s.api(s.apiSetDocs))
 	mux.HandleFunc("GET /api/docs/{project}/show", s.api(s.apiDocsShow))
+	mux.HandleFunc("GET /api/docs/{project}/graph", s.api(s.apiDocsGraph))
 	mux.HandleFunc("POST /api/docs/{project}/open", s.api(s.apiDocsOpen))
 	mux.HandleFunc("GET /api/docs/{project}/files/{path...}", s.serveDocsFile)
 	mux.HandleFunc("GET /api/tasks/{id}/docs", s.api(s.apiTaskDocs))
@@ -170,4 +171,16 @@ func (s *Server) apiTaskDocs(r *http.Request) (any, error) {
 		out = []mcpserver.DocOut{}
 	}
 	return out, nil
+}
+
+// apiDocsGraph is the docs graph (§4.8): ?doc=<id>&depth=1|2 for a doc's neighbourhood, else the folder
+// ?under=<folder> with orphans=yes and tasks=no.
+func (s *Server) apiDocsGraph(r *http.Request) (any, error) {
+	q := r.URL.Query()
+	depth := 1
+	if q.Get("depth") == "2" {
+		depth = 2
+	}
+	return s.MCP.DocsGraph(mcpserver.Caller{}, mcpserver.DocsGraphIn{Project: r.PathValue("project"), Doc: q.Get("doc"), Depth: depth,
+		Under: q.Get("under"), Orphans: q.Get("orphans") == "yes", NoTasks: q.Get("tasks") == "no"})
 }

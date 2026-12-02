@@ -694,7 +694,7 @@ Two modes, both in the Docs tab:
   switch, default 1), in both directions: what it links to and what links to it. This is the everyday view;
   it stays readable however big the folder is.
 - **Folder**: from the tree, draw every doc under a folder (the docs root included), with filters: **orphans
-  only** (docs with no backlinks and no parent) and **hide tasks**. Above 300 nodes it draws nothing and
+  only** (docs no other doc links to; folder pages are left out, the outline reaches them) and **hide tasks**. Above 300 nodes it draws nothing and
   says to pick a smaller folder or a filter, rather than a hairball.
 
 What is drawn:

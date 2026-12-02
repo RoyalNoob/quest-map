@@ -154,6 +154,11 @@ In the tab:
   Tasks list the docs that link to them in the drawer.
 - Docs are **read-only** here. **Open in editor** opens the file on this machine; **Edit on github.com** (or
   gitlab.com) opens the file's edit page for the current branch. Commit doc changes like any other change.
+- **Graph** on an open doc draws what it links to, what links to it, its parent and children, the tasks it
+  links (coloured by status) and its broken links (red); **Depth 2** adds the next ring. **Folder graph** above
+  the list draws a whole folder, with **Orphans only** (docs no other doc links to) and **Hide tasks**. Click a
+  doc to open it or a task to open its drawer; drag nodes, drag the background to pan, use the wheel to zoom,
+  and **Fit** to see everything. Folders of more than 300 nodes are not drawn: pick a smaller one or a filter.
 
 ## Plugins and Reports
 

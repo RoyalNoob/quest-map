@@ -364,6 +364,26 @@ table.insights td.few { opacity: 0.5; }
 .kb-item-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .kb-page { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-height: 120px; }
 .kb-head { display: flex; align-items: center; gap: 8px; }
+.graph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; }
+.graph-tools { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin: 8px 0 4px; font-size: 12px; }
+.graph-box { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+svg.graph { display: block; width: 100%; height: 520px; cursor: grab; touch-action: none; user-select: none; }
+.g-edge { stroke: var(--muted); stroke-width: 1.2; opacity: .7; }
+.g-edge.child { stroke-dasharray: 4 3; opacity: .5; }
+.g-arrow { fill: var(--muted); }
+.g-node { cursor: pointer; }
+.g-label { font-size: 11px; fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; pointer-events: none; }
+.g-node circle, .g-node rect { stroke: var(--panel); stroke-width: 1.5; }
+.g-node.doc circle { fill: var(--accent); }
+.g-node.index circle { fill: var(--accent-weak); stroke: var(--accent); stroke-width: 2; }
+.g-node.center circle { stroke: var(--text); stroke-width: 3; }
+.g-node.broken { cursor: default; }
+.g-node.broken circle { fill: var(--danger); }
+.g-label.broken { fill: var(--danger); } .g-label.done { opacity: .45; }
+.g-node.task rect { fill: #9aa0a6; }
+.g-node.s-todo rect { fill: #64b5f6; } .g-node.s-doing rect { fill: #ffb74d; } .g-node.s-review rect { fill: #ba68c8; }
+.g-node.s-done { opacity: .45; } .g-node.s-done rect { fill: #66bb6a; }
+.g-node:focus-visible { outline: none; } .g-node:focus-visible circle, .g-node:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
 .kb-head h3 { margin: 0; font-size: 16px; }
 .kb-question { font-style: italic; margin: 6px 0; }
 .kb-sources, .kb-checked { margin: 6px 0; font-size: 12px; }
