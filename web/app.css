@@ -331,6 +331,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 .ms-progress { display: flex; align-items: center; gap: 8px; }
 .msbar { display: flex; flex: 1; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
 .msbar .seg { display: block; height: 100%; }
+.ms-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; padding: 8px 2px; }
+.ms-legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .s-backlog { background: #9aa0a6; } .s-todo { background: #64b5f6; } .s-doing { background: #ffb74d; }
 .s-review { background: #ba68c8; } .s-done { background: #66bb6a; }
 .ms-spent { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }

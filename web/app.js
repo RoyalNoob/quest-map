@@ -3291,13 +3291,17 @@ async function renderMilestones() {
         el("a", { href: "#", onclick: (e) => { e.preventDefault(); boardFilter(m.name ? "milestone:" + quoteTerm(m.name) : "-status:done"); } }, name),
         m.date ? el("span", { class: "muted" }, " · " + fmtDate(m.date + "T12:00:00")) : null,
         m.overdue ? el("span", { class: "chip bad" }, t("ms.overdue")) : null,
-        m.name && !m.defined ? el("span", { class: "chip", title: t("ms.not_listed_title") }, t("ms.not_listed")) : null),
+        m.name && !m.defined ? el("span", { class: "chip", title: t("ms.not_listed_title") }, t("ms.not_listed")) : null,
+        // Some teams name a milestone after the task that tracks it (QM-25): a link opens that task.
+        /^[A-Z][A-Z0-9]*-\d+$/.test(m.name || "") ? el("a", { href: "#" + m.name, class: "muted", title: t("ms.open_task"),
+          onclick: (e) => { e.preventDefault(); openTask(m.name); } }, " ↗") : null),
       el("div", { class: "ms-progress" }, total ? bar : el("span", { class: "muted" }, t("ms.no_tasks")),
         el("span", { class: "muted" }, total ? " " + t("ms.done_of", { done, total }) : "")),
       el("div", { class: "ms-spent" }, spentText(m.tokens, m.seconds, m.partly_self_reported) || el("span", { class: "muted" }, "—")),
       el("div", { class: "ms-open muted" }, m.open_tasks.length ? t("project.open_count", { open: m.open_tasks.length }) : ""));
   });
-  box.replaceChildren(el("div", { class: "ms-row ms-head" }, el("div", {}, t("ms.col_name")), el("div", {}, t("ms.col_progress")), el("div", {}, t("ms.col_spent")), el("div", {}, "")), ...rows);
+  const legend = el("div", { class: "ms-legend muted" }, STATUSES.map((s) => el("span", {}, el("span", { class: "swatch s-" + s }), label("status", s))));
+  box.replaceChildren(el("div", { class: "ms-row ms-head" }, el("div", {}, t("ms.col_name")), el("div", {}, t("ms.col_progress")), el("div", {}, t("ms.col_spent")), el("div", {}, "")), ...rows, legend);
 }
 
 function msRow(m) {
