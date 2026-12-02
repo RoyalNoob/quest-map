@@ -562,7 +562,8 @@ basic-memory) – but never keeps a copy: the board stores no docs, and nothing 
 board. It is core, not a plugin: agents need the docs through MCP, and plugins add no tools and only see their
 own storage (§8.5).
 
-Setup: `docs = "Docs"` in `project.toml` – a folder relative to the root of the project's linked repository
+Setup: `docs = "Docs"` in `project.toml` (the **Docs folder** field in Settings, `PUT
+/api/projects/<project>/docs`) – a folder relative to the root of the project's linked repository
 (no `..`, not absolute). Without it the project has no docs. A project linked to several repositories names
 the one with `docs_repo` (a remote key, §5); otherwise the first linked repository.
 
@@ -637,7 +638,9 @@ setup, how to file a bug, level authoring practices – so an agent gets the sho
 behind it as sources. quest-map never calls a model itself: agents write guides through ordinary tasks, so
 the binary needs no API keys, any agent vendor works, and each guide's cost is measured on its task.
 
-Setup, in `project.toml` (by hand for now; a Settings form that writes it is a follow-up):
+Setup, in `project.toml` – written by the **Guides** editor in Settings (title, question, `from` one per line,
+notes, refresh automatically or on request; `PUT /api/guides/<project>`, which returns each guide's state, so a
+`from` problem shows next to it on save), or by hand:
 
 ```toml
 [[kb.guides]]

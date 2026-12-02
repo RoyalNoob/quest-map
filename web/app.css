@@ -434,6 +434,12 @@ table.insights td.few { opacity: 0.5; }
 .plugin-view { padding: 0; display: flex; max-width: none; }
 .plugin-view[hidden] { display: none; }
 .plugin-frame { flex: 1; width: 100%; min-height: calc(100vh - 60px); border: 0; background: var(--bg); }
+.guides-head { margin-top: 12px; }
+.guide-row { border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.guide-row textarea { min-height: 2.6em; resize: vertical; }
+.guide-row-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.guide-row-foot .grow { flex: 1; }
+.guide-buttons { display: flex; gap: 8px; margin-top: 8px; }
 .settings-plugins { display: flex; flex-direction: column; gap: 6px; }
 .plugin-row { display: flex; gap: 8px; align-items: flex-start; }
 

@@ -19,10 +19,29 @@ import (
 
 func (s *Server) docsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/docs/{project}", s.api(s.apiDocsFind))
+	mux.HandleFunc("PUT /api/projects/{project}/docs", s.api(s.apiSetDocs))
 	mux.HandleFunc("GET /api/docs/{project}/show", s.api(s.apiDocsShow))
 	mux.HandleFunc("POST /api/docs/{project}/open", s.api(s.apiDocsOpen))
 	mux.HandleFunc("GET /api/docs/{project}/files/{path...}", s.serveDocsFile)
 	mux.HandleFunc("GET /api/tasks/{id}/docs", s.api(s.apiTaskDocs))
+}
+
+// apiSetDocs sets the project's docs folder from Settings ("" turns docs off).
+func (s *Server) apiSetDocs(r *http.Request) (any, error) {
+	p, err := s.projectArg(r.PathValue("project"))
+	if err != nil {
+		return nil, err
+	}
+	var in struct {
+		Docs string `json:"docs"`
+	}
+	if err := decode(r, &in); err != nil {
+		return nil, err
+	}
+	if err := p.SetDocs(in.Docs); err != nil {
+		return nil, badRequest("%v", err)
+	}
+	return nil, s.Index.RefreshProject(p.Slug())
 }
 
 func (s *Server) apiDocsFind(r *http.Request) (any, error) {

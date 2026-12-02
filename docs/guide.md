@@ -117,7 +117,10 @@ Pages are Markdown files in `projects/<project>/kb/`.
 ### Guides
 
 A guide is a page agents keep up to date from your docs on a topic you choose: dev environment setup, how to
-file a bug, level authoring practices. List them in `projects/<project>/project.toml`:
+file a bug, level authoring practices. Add them in **Settings → Guides**: a title, the question it answers, the
+docs it summarizes (`from`, one path or glob per line, relative to the repository root), notes for the writer,
+and whether it refreshes automatically or on request. **Save guides** shows each guide's state, so a `from`
+that matches nothing says so right there. Settings writes `projects/<project>/project.toml`:
 
 ```toml
 [[kb.guides]]
@@ -138,7 +141,8 @@ Guides are listed above the pages with their state, and agents find them first.
 The **Docs** tab shows the project's design docs, specs and guides: Markdown files in a docs folder of the
 project's own repository, which stays their only home. Set it up once:
 
-1. In `projects/<project>/project.toml`, add `docs = "Docs"` (the folder, relative to the repository root).
+1. In **Settings**, set **Docs folder** to the folder relative to the repository root, like `Docs` (it is saved
+   as `docs = "Docs"` in `projects/<project>/project.toml`).
 2. Set the project's working folder in Settings (a clone of that repository on this machine). Agents read the
    docs from their own working copy, so they see their branch, uncommitted edits included.
 

@@ -185,6 +185,8 @@ type projectJSON struct {
 	ArchiveDays int             `json:"archive_days"`   // archive_done_after_days; 0 = never
 	Workdir     string          `json:"workdir"`        // working folder on this machine for files and locks (§5)
 	WorkdirSet  bool            `json:"workdir_pinned"` // a person chose it in Settings (else: an agent's last folder)
+	Docs        string          `json:"docs"`           // the docs folder in the repository (§4.6)
+	Guides      []board.Guide   `json:"guides"`         // the configured guides (§4.7)
 }
 
 func (s *Server) apiProjects(r *http.Request) (any, error) {
@@ -203,7 +205,11 @@ func (s *Server) apiProjects(r *http.Request) (any, error) {
 	out := []projectJSON{}
 	for _, p := range ps {
 		cfg := p.Config()
-		pj := projectJSON{Slug: p.Slug(), Key: p.Key(), Name: cfg.Name, Repos: cfg.Repos, Milestones: []milestoneJSON{}, Open: open[p.Slug()], ArchiveDays: cfg.ArchiveDoneAfterDays}
+		pj := projectJSON{Slug: p.Slug(), Key: p.Key(), Name: cfg.Name, Repos: cfg.Repos, Milestones: []milestoneJSON{}, Open: open[p.Slug()], ArchiveDays: cfg.ArchiveDoneAfterDays,
+			Docs: cfg.Docs, Guides: cfg.Guides()}
+		if pj.Guides == nil {
+			pj.Guides = []board.Guide{}
+		}
 		pj.Workdir, pj.WorkdirSet = s.MCP.Workdir(p.Slug())
 		if pj.Repos == nil {
 			pj.Repos = []string{}

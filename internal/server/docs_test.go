@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -35,16 +36,20 @@ func TestDocsREST(t *testing.T) {
 	write("Docs/img/shot.png", "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00")
 	write("Docs/img/notes.txt", "not an image")
 	write("secret.png", "\x89PNG\r\n\x1a\n")
-	cfg := filepath.Join(p.Dir(), "project.toml")
-	data, _ := os.ReadFile(cfg)
-	os.WriteFile(cfg, append([]byte("docs = \"Docs\"\n"), data...), 0o644)
-	if err := p.ReloadConfig(); err != nil {
-		t.Fatal(err)
-	}
 	if err := s.MCP.SetWorkdir("rpg", repo); err != nil {
 		t.Fatal(err)
 	}
 	br := newBrowser(t, s)
+
+	// The docs folder is set in Settings; a path leaving the repository is refused.
+	for _, bad := range []string{"../Docs", "/etc", "C:/Docs", "."} {
+		if code := br.do("PUT", "/api/projects/rpg/docs", map[string]string{"docs": bad}, nil); code != 400 {
+			t.Errorf("docs %q = %d, want 400", bad, code)
+		}
+	}
+	if code := br.do("PUT", "/api/projects/rpg/docs", map[string]string{"docs": `Docs\`}, nil); code != 200 || p.Config().Docs != "Docs" {
+		t.Fatalf("set docs = %d %q", code, p.Config().Docs)
+	}
 
 	var list mcpserver.DocsFindOut
 	if code := br.do("GET", "/api/docs/rpg", nil, &list); code != 200 || len(list.Docs) != 1 || list.Docs[0].ID != "intro" {
@@ -107,14 +112,28 @@ func TestDocsREST(t *testing.T) {
 	}
 
 	// Guides (§4.7): the list shows a manual guide as missing; "Make refresh task" opens one task, then refuses.
-	data, _ = os.ReadFile(cfg)
-	os.WriteFile(cfg, append(data, []byte("\n[[kb.guides]]\ntitle = \"Intro guide\"\nfrom = [\"Docs/*.md\"]\nrefresh = \"manual\"\n")...), 0o644)
+	// They are written in Settings; saving returns how each stands, a from matching nothing shows as a problem.
+	for _, bad := range []string{`[{"title":"x"}]`, `[{"title":"!!","from":["Docs"]}]`, `[{"title":"a","from":["../x"]}]`,
+		`[{"title":"A","from":["Docs"]},{"title":"a","from":["Docs"]}]`, `[{"title":"a","from":["Docs"],"refresh":"weekly"}]`} {
+		if code := br.do("PUT", "/api/guides/rpg", json.RawMessage(`{"guides":`+bad+`}`), nil); code != 400 {
+			t.Errorf("guides %s = %d, want 400", bad, code)
+		}
+	}
+	var guides []mcpserver.GuideState
+	in := `{"guides":[{"title":" Intro guide ","from":["Docs/*.md"," "],"refresh":"manual"},{"title":"Art","from":["Art/**"]}]}`
+	if code := br.do("PUT", "/api/guides/rpg", json.RawMessage(in), &guides); code != 200 || len(guides) != 2 || guides[0].State != "missing" ||
+		!guides[0].Manual || guides[0].Task != "" || guides[1].State != "problem" || !strings.Contains(guides[1].Problem, "matches no file") {
+		t.Fatalf("save guides = %d %+v", code, guides)
+	}
 	if err := p.ReloadConfig(); err != nil {
 		t.Fatal(err)
 	}
-	var guides []mcpserver.GuideState
-	if br.do("GET", "/api/guides/rpg", nil, &guides); len(guides) != 1 || guides[0].State != "missing" || !guides[0].Manual {
-		t.Fatalf("guides = %+v", guides)
+	if g := p.Config().Guides(); len(g) != 2 || g[0].Title != "Intro guide" || strings.Join(g[0].From, ",") != "Docs/*.md" || !g[0].Manual() || g[1].Manual() {
+		t.Fatalf("project.toml guides = %+v", g)
+	}
+	var projects []projectJSON
+	if br.do("GET", "/api/projects", nil, &projects); len(projects) != 2 || projects[1].Docs != "Docs" || len(projects[1].Guides) != 2 {
+		t.Errorf("projects = %+v", projects)
 	}
 	var made map[string][]string
 	if code := br.do("POST", "/api/guides/rpg/intro-guide/task", nil, &made); code != 200 || len(made["created"]) != 1 {

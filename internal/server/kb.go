@@ -23,6 +23,7 @@ func (s *Server) kbRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/kb/{project}/{slug}", s.api(s.apiKBEdit))
 	mux.HandleFunc("GET /api/tasks/{id}/kb", s.api(s.apiTaskKB))
 	mux.HandleFunc("GET /api/guides/{project}", s.api(s.apiGuides))
+	mux.HandleFunc("PUT /api/guides/{project}", s.api(s.apiSetGuides))
 	mux.HandleFunc("POST /api/guides/{project}/{id}/task", s.api(s.apiGuideTask))
 }
 
@@ -37,6 +38,29 @@ func (s *Server) apiGuides(r *http.Request) (any, error) {
 		out = []mcpserver.GuideState{}
 	}
 	return out, nil
+}
+
+// apiSetGuides replaces the project's guides from Settings, opens refresh tasks for auto guides that need one
+// right away (not at the next sweep), and returns how each stands.
+func (s *Server) apiSetGuides(r *http.Request) (any, error) {
+	p, err := s.projectArg(r.PathValue("project"))
+	if err != nil {
+		return nil, err
+	}
+	var in struct {
+		Guides []board.Guide `json:"guides"`
+	}
+	if err := decode(r, &in); err != nil {
+		return nil, err
+	}
+	if err := p.SetGuides(in.Guides); err != nil {
+		return nil, badRequest("%v", err)
+	}
+	if err := s.Index.RefreshProject(p.Slug()); err != nil {
+		return nil, err
+	}
+	s.MCP.RefreshGuides(p, "") // a guide whose from has a problem shows it in the states below
+	return s.apiGuides(r)
 }
 
 // apiGuideTask is "Make refresh task": it opens the refresh task of one guide, manual ones too.

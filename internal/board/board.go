@@ -115,11 +115,11 @@ type KBConfig struct {
 // Guide is a topic the host wants summarized from docs into a knowledge base answer (§4.7). Its id is the slug
 // of its title, which is also its page's name.
 type Guide struct {
-	Title    string   `toml:"title"`
-	Question string   `toml:"question,omitempty"`
-	From     []string `toml:"from"`              // repository-relative globs: * in a name, ** across folders
-	Notes    string   `toml:"notes,omitempty"`   // for the writer
-	Refresh  string   `toml:"refresh,omitempty"` // auto (default) or manual
+	Title    string   `toml:"title" json:"title"`
+	Question string   `toml:"question,omitempty" json:"question,omitempty"`
+	From     []string `toml:"from" json:"from"`                           // repository-relative globs: * in a name, ** across folders
+	Notes    string   `toml:"notes,omitempty" json:"notes,omitempty"`     // for the writer
+	Refresh  string   `toml:"refresh,omitempty" json:"refresh,omitempty"` // auto (default) or manual
 }
 
 // ID is the guide's id and page name.

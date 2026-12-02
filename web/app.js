@@ -547,6 +547,10 @@ function openSettings() {
   $("s-workdir").disabled = !p;
   $("s-workdir").value = p && p.workdir_pinned ? p.workdir : "";
   workdirNote();
+  $("s-docs").disabled = !p;
+  $("s-docs").value = p ? p.docs || "" : "";
+  docsNote();
+  renderGuideEditor();
   fillParts($("s-css-note"), "settings.css", { path: el("span", { class: "mono" }, (state.meta && state.meta.custom_css) || t("settings.css_default")) });
   $("s-me").value = store("me") || "";
   $("s-me").placeholder = (state.meta && state.meta.user) || t("settings.me_placeholder");
@@ -2159,6 +2163,24 @@ function wire() {
     } catch (err) { toast(err.message, true); e.target.value = p.archive_days || 0; }
     archiveNote();
   });
+  $("s-docs").addEventListener("change", async (e) => {
+    const p = projectNow();
+    if (!p) return;
+    const docs = e.target.value.trim();
+    try {
+      await api("PUT", `/api/projects/${encodeURIComponent(p.slug)}/docs`, { docs });
+      p.docs = docs.replace(/\\/g, "/").replace(/\/+$/, "");
+      e.target.value = p.docs;
+      toast(t(docs ? "settings.docs_set" : "settings.docs_cleared"));
+    } catch (err) { toast(err.message, true); e.target.value = p.docs || ""; }
+    docsNote();
+  });
+  $("s-guide-add").addEventListener("click", () => {
+    const row = guideRow({ from: [] });
+    $("s-guides").append(row);
+    row.querySelector("input").focus();
+  });
+  $("s-guides-save").addEventListener("click", saveGuides);
   $("s-workdir").addEventListener("change", async (e) => {
     const p = projectNow();
     if (!p) return;
@@ -2652,14 +2674,17 @@ async function renderKnowledge() {
   else $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, t("kb.pick")));
 }
 
+// guideChip shows how a configured guide stands: fresh, stale, unknown, missing or problem.
+function guideChip(g) {
+  const tip = g.problem || (g.changed || []).join(", ") || "";
+  if (g.state === "fresh" || g.state === "stale" || g.state === "unknown") return freshBadge({ status: g.state, changed: g.changed, reason: tip });
+  return el("span", { class: "chip kb-" + (g.state === "missing" ? "unknown" : "stale"), title: tip }, t("guides." + g.state));
+}
+
 // guideList shows the project's configured guides (§4.7) above the pages: each with its state, its open refresh
 // task, or a "Make refresh task" button when it is missing or stale.
 function guideList(guides) {
-  const chip = (g) => {
-    const tip = g.problem || (g.changed || []).join(", ") || "";
-    if (g.state === "fresh" || g.state === "stale" || g.state === "unknown") return freshBadge({ status: g.state, changed: g.changed, reason: tip });
-    return el("span", { class: "chip kb-" + (g.state === "missing" ? "unknown" : "stale"), title: tip }, t("guides." + g.state));
-  };
+  const chip = guideChip;
   const make = async (g) => {
     try {
       const r = await api("POST", `/api/guides/${encodeURIComponent(state.project)}/${encodeURIComponent(g.id)}/task`);
@@ -2675,6 +2700,58 @@ function guideList(guides) {
         g.task ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); openTask(g.task); } }, t("guides.task", { id: g.task }))
           : (g.state === "missing" || g.state === "stale") ? el("button", { class: "small", onclick: () => make(g) }, t("guides.make_task")) : null),
       g.problem ? el("div", { class: "muted small-note" }, g.problem) : null)));
+}
+
+function docsNote() {
+  const p = projectNow();
+  const docs = p && p.docs;
+  $("s-docs-note").textContent = !p ? "" : docs ? t("settings.docs_on", { folder: docs }) : t("settings.docs_off");
+}
+
+// The guide editor in Settings (§4.7) writes [[kb.guides]] in project.toml. Each row shows how its guide stands as
+// saved (GET /api/guides), so a from that matches nothing or too much shows next to it.
+function guideRow(g, st) {
+  const field = (labelKey, input) => el("label", {}, el("span", {}, t(labelKey)), input);
+  const refresh = el("select", { "data-k": "refresh" }, el("option", { value: "" }, t("settings.guide_auto")), el("option", { value: "manual" }, t("settings.guide_manual")));
+  refresh.value = g.refresh === "manual" ? "manual" : "";
+  const row = el("div", { class: "guide-row" },
+    field("settings.guide_title", el("input", { "data-k": "title", value: g.title || "", spellcheck: "false" })),
+    field("settings.guide_question", el("input", { "data-k": "question", value: g.question || "" })),
+    field("settings.guide_from", el("textarea", { "data-k": "from", spellcheck: "false" }, (g.from || []).join("\n"))),
+    field("settings.guide_notes", el("textarea", { "data-k": "notes" }, g.notes || "")),
+    el("div", { class: "guide-row-foot" }, refresh, st ? guideChip(st) : null,
+      st && st.files ? el("span", { class: "muted" }, t("settings.guide_files", { n: st.files.length })) : null,
+      el("span", { class: "grow" }),
+      el("button", { type: "button", class: "small", onclick: () => row.remove() }, t("settings.guide_remove"))),
+    st && st.problem ? el("div", { class: "muted small-note" }, st.problem) : null);
+  return row;
+}
+
+async function renderGuideEditor(states) {
+  const p = projectNow();
+  for (const id of ["s-guide-add", "s-guides-save"]) $(id).disabled = !p;
+  if (!p) { $("s-guides").replaceChildren(); return; }
+  const guides = p.guides || [];
+  $("s-guides").replaceChildren(...guides.map((g) => guideRow(g)));
+  if (!states) states = await api("GET", "/api/guides/" + encodeURIComponent(p.slug)).catch(() => []);
+  if (projectNow() !== p) return;
+  $("s-guides").replaceChildren(...guides.map((g, i) => guideRow(g, states[i])));
+}
+
+async function saveGuides() {
+  const p = projectNow();
+  if (!p) return;
+  const guides = [...$("s-guides").querySelectorAll(".guide-row")].map((row) => {
+    const v = (k) => row.querySelector(`[data-k="${k}"]`).value.trim();
+    return { title: v("title"), question: v("question"), notes: v("notes"), refresh: v("refresh"),
+      from: v("from").split(/[\n,]/).map((s) => s.trim()).filter(Boolean) };
+  });
+  try {
+    const states = await api("PUT", "/api/guides/" + encodeURIComponent(p.slug), { guides });
+    p.guides = states.map((s) => ({ title: s.title, question: s.question, notes: s.notes, from: s.from, refresh: s.manual ? "manual" : "" }));
+    toast(t("settings.guides_saved"));
+    renderGuideEditor(states);
+  } catch (err) { toast(err.message, true); }
 }
 
 async function showPage(slug, quiet) {

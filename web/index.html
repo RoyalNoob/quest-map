@@ -396,6 +396,14 @@
     <label class="inline"><span data-i18n="settings.archive_before">Archive done tasks after</span>
       <input id="s-archive" type="number" min="0" max="3650" step="1" class="days"> <span data-i18n="settings.archive_unit">days</span></label>
     <div class="muted small-note" id="s-archive-note"></div>
+    <label><span data-i18n="settings.docs">Docs folder</span><input id="s-docs" spellcheck="false" autocomplete="off"
+      data-i18n-title="settings.docs_title" title="The folder in the project's repository that the Docs tab shows"></label>
+    <div class="muted small-note" id="s-docs-note"></div>
+    <div class="settings-title guides-head" data-i18n="guides.title">Guides</div>
+    <div class="muted small-note" data-i18n="settings.guides_note">Guides are knowledge base answers that agents write from the docs you list. A missing or stale guide gets a refresh task.</div>
+    <div id="s-guides"></div>
+    <div class="guide-buttons"><button id="s-guide-add" type="button" data-i18n="settings.guide_add">Add guide</button>
+      <button id="s-guides-save" type="button" class="primary" data-i18n="settings.guides_save">Save guides</button></div>
   </div>
   <div class="settings-group">
     <div class="settings-title" data-i18n="settings.machine">This project on this machine</div>
