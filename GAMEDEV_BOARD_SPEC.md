@@ -554,49 +554,70 @@ How it is built (M9):
 
 ### 4.6 Project docs (after v1, M12)
 
-Teams also keep documents people write and agents read: design docs, pillars, specs, style guides. These go
-into the knowledge base as a second kind of page, with links between pages and tasks and an outline, like
-Markdown note tools (IWE, basic-memory). It is core, not a plugin: agents need the docs through MCP, docs stay
-Markdown files on the board that any editor can open, and plugins add no tools and only see their own storage
-(§8.5).
+Teams keep documents that people write and agents read: design docs, pillars, specs, style guides. Their
+**single source of truth is a docs folder in the project's repository** (e.g. `Docs/`): plain Markdown that is
+reviewed, branched and versioned with the game, readable in any editor and on the git host. quest-map indexes
+that folder and adds search, links to tasks, backlinks and an outline – like Markdown note tools (IWE,
+basic-memory) – but never keeps a copy: the board stores no docs, and nothing about a doc is synced through the
+board. It is core, not a plugin: agents need the docs through MCP, and plugins add no tools and only see their
+own storage (§8.5).
 
-Page front matter adds two keys (§4.5 otherwise unchanged):
+Setup: `docs = "Docs"` in `project.toml` – a folder relative to the root of the project's linked repository
+(no `..`, not absolute). Without it the project has no docs. A project linked to several repositories names
+the one with `docs_repo` (a remote key, §5); otherwise the first linked repository.
 
-```markdown
----
-title: Combat pillars
-kind: doc                 # answer (default, §4.5) or doc
-parent: game-design       # optional: slug of the page this one sits under
-tags: [design]
----
+Which copy is read:
+- Docs are read from a **working copy** of that repository on this machine: the caller's (an agent's working
+  folder, when its remote is the docs repository) or, for the web UI and other callers, the project's working
+  folder (Settings, else where an agent last worked, §6). Without one, docs say so and are empty.
+- Each working copy is indexed on its own (`docs` table and `docs_fts`, trigram like `kb_fts`, keyed by
+  working copy), the watcher follows the docs folder of every working copy it has seen, and an agent on a
+  branch sees that branch's docs. Uncommitted edits count: the files on disk are the truth.
+- Git and Lore are the same here: only files are read, never history.
 
-Every fight is readable at a glance. See [[enemy-roster]] and [[RPG-40]].
-```
+A doc:
+- Every `.md` file under the docs folder, except hidden files and folders. Its id is its path in the folder
+  without `.md` (`design/combat`), with `/` on every OS. Files over 1 MB are skipped and listed in
+  `GET /api/warnings` (`docs`). Symlinks that leave the docs folder are not followed.
+- Front matter is optional and never required: `title` (else the first `# heading`, else the file name),
+  `tags`, and any other keys, kept as they are. Pages without front matter are normal docs.
+- **Outline** is the folder tree: a folder's `README.md` or `index.md` is that folder's page, the other files
+  are its children.
 
-Rules:
-- **`kind: doc`** pages are not a cache: no freshness check, never `stale`, ranked by search alone. `sources`
-  are allowed and shown as related files and tasks. `retired` hides a doc as it does an answer. A missing or
-  unknown `kind` reads as `answer`, so existing pages do not change.
-- **Links**: `[[slug]]` links a page of the same project, `[[KEY-n]]` a task (any project on the board),
-  `[[slug|text]]` shows other text. Links inside code spans and code blocks are ignored. The index keeps a
-  `kb_links` table (page, target), rebuilt from the page on every write or watcher event.
-  - A link to no page or task is **unresolved**: `kb_write` names it in the reply (the page is still written),
-    `kb_show` lists it, and the UI shows it as a broken link.
-  - **Backlinks**: `kb_show` lists the pages that link to the page; `task_show` and the task drawer list the
-    pages that link to the task, next to those that name it as a source.
-  - Renaming a page does not rewrite links to it; they show as unresolved until someone fixes them.
-- **Outline**: `parent` puts a page under another page of the same project, for either kind. A write that
-  makes a cycle or names a missing parent is refused with the reason. `kb_show` lists the children. Pages
-  without a parent are top level. A long doc is split into child pages: the 64 KB body limit stays.
-- MCP: `kb_write` takes `kind` and `parent`; `kb_find` adds the terms `kind:`, `parent:` (direct children)
-  and `links:` (pages linking to a page or task). Server instructions: read the project's docs before design
-  work; write or change a doc only when asked to.
-- REST adds `links`, `backlinks`, `children` and `unresolved` to the page reply. The Knowledge view gets a
-  tree (by `parent`, docs first), a `kind` filter, clickable links, a backlinks section and an "add child
-  page" action; a `[[` in the editor suggests page titles and task ids.
+Links:
+- `[[design/combat]]`, `[[combat]]` (when one doc has that file name), `[[RPG-40]]` (a task, any project on the
+  board) and `[[target|text]]`; also ordinary relative Markdown links to `.md` files
+  (`[combat](design/combat.md)`), so links keep working on the git host. Links in code are ignored. The index
+  keeps the links per working copy.
+- **Backlinks**: a doc lists the docs that link to it; `task_show` and the task drawer list the docs that link
+  to the task (from the caller's working copy, as for files and locks, §6).
+- A link to no doc or task is **unresolved**: shown in the doc reply and the UI as a broken link; `docs_find
+  unresolved:yes` lists them. quest-map never rewrites a link; a moved file shows its old links as broken
+  until someone fixes them.
+- A knowledge base answer (§4.5) that relies on a doc names it as a path source (`Docs/design/combat.md`), so
+  the answer goes stale when the doc changes. No new link syntax is needed for that.
 
-Not in M12: indexing an existing docs folder in the game repository (read-only docs from the working copy),
-a link-graph view (a plugin, once the plugin API can read pages), links across projects.
+Editing:
+- Agents edit docs as files in their own working copy, with their own tools, and commit as usual. There is no
+  MCP write tool: the repository's review and history are the only write path.
+- A person may edit a doc in the Knowledge view: the server writes the file in the project's working folder
+  (atomic write; refused with 409 if the file changed since it was read). It never stages, commits or pushes;
+  the view says the change is uncommitted in that folder. With Lore, a file the workspace keeps read-only is
+  refused with the reason.
+
+Tools and UI:
+- MCP: `docs_find` (free words, `tag:`, `under:` a folder, `links:` a doc or task, `unresolved:yes`) and
+  `docs_show` (text, front matter, links, backlinks, children, unresolved links; with the repository-relative
+  path, so the agent can open the file itself). Server instructions: read the project's docs before design
+  work; change a doc only when asked to, in the repository.
+- REST: `GET /api/docs/<project>?q=`, `GET`/`PUT /api/docs/<project>/<id>` (with `version`). Images a doc links
+  inside the docs folder (PNG, JPEG, GIF, WebP) are served by `GET /api/docs/<project>/files/<path>`; no other
+  file types, nothing outside the folder.
+- The Knowledge view gets a Docs tab: the folder tree, search, rendered docs with clickable links and images,
+  a backlinks section, and the edit form; a `[[` in the editor suggests docs and task ids.
+
+Not in M12: docs kept on the board, links across projects, a link-graph view (a plugin, once the plugin API
+can read docs), reading docs from a revision other than the working copy.
 
 ---
 
@@ -1206,12 +1227,14 @@ After v1:
   the filled New task dialog.
 
 **M12 – Project docs**
-- §4.6: `kind: doc` pages, `[[links]]` to pages and tasks with the `kb_links` index, backlinks, unresolved
-  links, `parent` outline with cycle checks, the new `kb_find` terms, the Knowledge view tree and link editing.
-- Done when: an agent writes a doc with a child page and links to a page, a task and a missing page, and gets
-  the missing link named; `kb_show` of the target lists the backlink and `task_show` lists the page; a doc is
-  never reported stale after its sources change; a hand-edited link is in the backlinks after the watcher
-  runs; a `parent` cycle is refused; existing answer pages behave as before.
+- §4.6: `docs` in `project.toml`, a docs index per working copy with the watcher, folder outline, `[[links]]`
+  and relative Markdown links to docs and tasks, backlinks, unresolved links, `docs_find` / `docs_show`, REST
+  with docs images, the Docs tab with editing into the working folder.
+- Done when: in a real git repo with `Docs/`, a doc added by hand is found by `docs_find` after the watcher
+  runs (uncommitted); its links to a doc, a task and a missing doc show as a backlink on the doc, a doc in
+  `task_show` and an unresolved link; a second working copy on another branch sees its own docs; a UI edit
+  writes the file with nothing staged and a stale edit gets 409; nothing about docs is written to the board
+  folder; a path outside the docs folder and a non-image file are refused.
 
 ---
 
