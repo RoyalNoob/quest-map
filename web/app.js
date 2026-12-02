@@ -735,12 +735,25 @@ async function loadWarnings() {
   const list = $("warn-list");
   list.replaceChildren();
   for (const p of w.parse) list.append(el("div", { class: "warn-item" }, t(p.id ? "warn.parse_id" : "warn.parse", { path: p.path, id: p.id, error: p.error })));
-  for (const id of w.stale) list.append(el("div", { class: "warn-item" }, ...withLink(t("warn.stale", { id: "\u0000" }), warnLink(id))));
+  for (const id of w.stale) list.append(el("div", { class: "warn-item" }, ...withLink(t("warn.stale", { id: "\u0000" }), warnLink(id)), " ",
+    el("button", { class: "small", onclick: () => releaseStale(id) }, t("drawer.release"))));
   for (const r of w.renumbered) list.append(el("div", { class: "warn-item" }, ...withLink(t("warn.renumbered", { old: r.OldID, project: r.Project, id: "\u0000" }), warnLink(r.NewID))));
   for (const x of w.i18n || []) list.append(el("div", { class: "warn-item" }, t("warn.i18n", { file: x.file, error: x.error })));
   for (const x of w.plugins || []) list.append(el("div", { class: "warn-item" }, t("warn.plugin", { plugin: x.plugin, error: x.error })));
   if (w.sync) list.append(el("div", { class: "warn-item" }, t("warn.sync", { message: w.sync })));
   if (n + (w.i18n || []).length === 0) list.append(el("div", { class: "muted" }, t("warn.none")));
+}
+
+// releaseStale releases a stale claim from the Problems dialog, with the same note prompt as the task panel.
+async function releaseStale(id) {
+  const note = prompt(t("drawer.release_prompt", { id }), "released from the web UI"); // i18n-ok: the note is written into the task file, which stays English (§4.4)
+  if (note === null) return;
+  try { await api("POST", `/api/tasks/${encodeURIComponent(id)}/release`, { note }); }
+  catch (e) { toast(e.message, true); return; }
+  toast(t("drawer.released"));
+  loadWarnings();
+  loadBoard();
+  if (state.open && state.open.id === id && !state.dirty) openTask(id);
 }
 
 // ---------- board ----------
@@ -2386,8 +2399,15 @@ async function main() {
     setView(store("view") || "board");
   } catch (e) { toast(e.message, true); }
   connectEvents();
+  openHashTask();
+  // A task link pasted into the address bar, or back/forward, while the page is open. (openTask itself uses
+  // replaceState, which fires no hashchange.) An empty hash closes nothing: plain href="#" links also make one.
+  window.addEventListener("hashchange", openHashTask);
+}
+
+function openHashTask() {
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (/^[A-Z][A-Z0-9]*-\d+$/.test(hash)) openTask(hash);
+  if (/^[A-Z][A-Z0-9]*-\d+$/.test(hash) && (!state.open || state.open.id !== hash)) openTask(hash);
 }
 
 // ---------- suite wording ----------
@@ -2437,6 +2457,8 @@ function setView(v) {
   state.view = v;
   store("view", v);
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  const on = document.querySelector(".tabs button.on"); // narrow windows scroll the tabs: keep this one in sight
+  if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("plugin-view").hidden = !v.startsWith("plugin:");
   $("board").hidden = v !== "board";
   $("empty").hidden = v !== "board" || state.tasks.length > 0;
