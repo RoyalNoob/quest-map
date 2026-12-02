@@ -628,8 +628,8 @@ Tools and UI:
   a backlinks section, and the Open in editor / Edit on <host> buttons. A doc is re-read whenever it or the
   list is shown. The task drawer has a Docs section, hidden when no doc links to the task.
 
-Not in M12: docs kept on the board, links across projects, a link-graph view (a plugin, once the plugin API
-can read docs), reading docs from a revision other than the working copy.
+Not in M12: docs kept on the board, links across projects, the link graph (§4.8, M14), reading docs from a
+revision other than the working copy.
 
 ### 4.7 Guides (after v1, M13)
 
@@ -682,6 +682,44 @@ Rules:
 
 Not in M13: guides from tasks (e.g. a bug-report guide from closed bugs), scheduled refreshes, guides across
 projects.
+
+### 4.8 Docs graph (after v1, M14)
+
+The Docs tab (§4.6) lists a doc's links, backlinks and children; the graph draws them, so a person sees what a
+doc connects to, which docs nothing links to, which tasks a design area touches and where links are broken.
+It is a view of the same index: no new syntax, nothing stored, nothing written to the repository or the board.
+
+Two modes, both in the Docs tab:
+- **Local** (default): a **Graph** toggle on an open doc draws its neighbourhood, 1 or 2 links out (a depth
+  switch, default 1), in both directions: what it links to and what links to it. This is the everyday view;
+  it stays readable however big the folder is.
+- **Folder**: from the tree, draw every doc under a folder (the docs root included), with filters: **orphans
+  only** (docs with no backlinks and no parent) and **hide tasks**. Above 300 nodes it draws nothing and
+  says to pick a smaller folder or a filter, rather than a hairball.
+
+What is drawn:
+- **Nodes:** docs (title; a folder's `README`/`index` page is drawn larger), tasks (`KEY-n`, coloured by
+  status, done ones faded), and broken links (a red stub with the raw target). The doc the local graph is
+  about is marked.
+- **Edges:** doc → doc and doc → task links, direction shown, one edge per pair however many times the link
+  appears; parent → child from the outline as a dashed edge. Links leaving the docs folder are not drawn
+  (as in §4.6).
+- Hover shows the title or the task's title and status; click opens the doc in the reader or the task in the
+  drawer; dragging a node moves it, dragging the background pans, the wheel zooms. A **Fit** button
+  re-frames. Layout is not saved: the same graph lays out the same way (seeded from node ids).
+
+Data and drawing:
+- `GET /api/docs/<project>/graph?doc=<id>&depth=1|2` (local) or `?under=<folder>&orphans=yes&tasks=no`
+  (folder) returns `{nodes: [{id, kind: doc|task|broken, title, status?, index?}], edges: [{from, to, kind:
+  link|child}], truncated?}`, built from the same docs index and `isTask` check as `docs_show`, in the same
+  working copy (§4.6). Tasks are looked up on the board for title and status; a task in another project is
+  not a node.
+- Drawn as SVG with a small force layout in `web/app.js`: no library, no inline styles (CSP), colours from
+  the theme variables so light and dark both work. It stops moving once settled.
+- No MCP tool: agents already get the same links from `docs_show` and `docs_find links:`.
+
+Not in M14: knowledge-base pages as nodes, links across projects, editing or saving a layout, a graph in the
+task drawer, a graph plugin API.
 
 ---
 
@@ -1310,6 +1348,17 @@ After v1:
   doc makes the guide stale and opens exactly one new task (a second edit adds none); adding a doc that
   matches `from` does the same; a manual guide gets no task until "Make refresh task"; `kb_find` for the
   setup question returns the guide first; a guide removed from the config stays as an answer with no tasks.
+
+**M14 – Docs graph**
+- §4.8: `GET /api/docs/<project>/graph` (local by doc and depth, folder with orphans and tasks filters, the
+  300-node cap), the SVG force layout with hover, click, drag, pan, zoom and Fit, the Graph toggle in the
+  Docs tab.
+- Done when: in a real git repo with `Docs/`, the local graph of a doc shows its outgoing links, its
+  backlinks, its parent and children, its task links coloured by status and its broken links, and depth 2
+  adds the next ring; a doc linking another doc twice draws one edge; "orphans only" lists exactly the docs
+  nothing links to; a folder over 300 nodes draws nothing and says why; clicking a doc node opens it and a
+  task node opens the drawer; the same graph lays out the same way twice; it reads well in light and dark;
+  nothing is written to the repo or the board.
 
 ---
 
