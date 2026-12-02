@@ -9,7 +9,7 @@ We track our own work on quest-map (the `quest-map` MCP server), project key `QM
 Kanzo with the same numbers (`quest-map#12` → `QM-12`); Kanzo is no longer used.
 - This repo's remote is linked to `QM`, so tools called from here use it without `project`.
 - Milestones: M0 `QM-1`, M1–M6 `QM-6`–`QM-11`, M7 Insights `QM-13`, M8 release `QM-12`, UX pass `QM-19`,
-  Localization `QM-23`, M9 knowledge base `QM-25`, M10 UI plugins `QM-26`, M11 vision board `QM-27`, M12 project docs `QM-58`.
+  Localization `QM-23`, M9 knowledge base `QM-25`, M10 UI plugins `QM-26`, M11 vision board `QM-27`, M12 project docs `QM-58`, M13 guides `QM-59`.
 - Tasks with `doer: person` are the user's (decisions, signing) – notes are fine, don't change them.
 - Start a task with `task_claim` (or `task_edit` to `doing`), record progress with `task_note`, and move it to
   `review` with a note on what is done and how to resume; put the commit or PR in `url`. Never set `done`.
