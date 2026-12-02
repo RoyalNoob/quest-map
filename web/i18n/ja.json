@@ -183,6 +183,7 @@
  "guides.missing": "未作成",
  "guides.problem": "問題あり",
  "guides.task": "更新タスク {id}",
+ "guides.task_write": "エージェントが {id} で作成します",
  "guides.title": "ガイド",
  "help.button": "ヘルプ",
  "help.button_label": "キーボードショートカット",

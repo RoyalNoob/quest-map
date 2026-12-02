@@ -2699,7 +2699,7 @@ function guideList(guides) {
       el("div", { class: "kb-item-title" }, g.state === "missing" || g.state === "problem" ? g.title
         : el("a", { href: "#", onclick: (e) => { e.preventDefault(); showPage(g.id); } }, g.title)),
       el("div", { class: "kb-item-meta" }, chip(g), g.manual ? el("span", { class: "chip" }, t("guides.manual")) : null,
-        g.task ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); openTask(g.task); } }, t("guides.task", { id: g.task }))
+        g.task ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); openTask(g.task); } }, t(g.state === "missing" ? "guides.task_write" : "guides.task", { id: g.task }))
           : (g.state === "missing" || g.state === "stale") ? el("button", { class: "small", onclick: () => make(g) }, t("guides.make_task")) : null),
       g.problem ? el("div", { class: "muted small-note" }, g.problem, " ",
         el("a", { href: "#", onclick: (e) => { e.preventDefault(); focusGuide = g.id; openSettings(); } }, t("guides.fix"))) : null)));
