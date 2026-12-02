@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -102,6 +103,37 @@ type ProjectConfig struct {
 	Docs string `toml:"docs,omitempty"`
 	// DocsRepo is the remote key of the repository that holds Docs, when the project links several.
 	DocsRepo string `toml:"docs_repo,omitempty"`
+	// KB holds the knowledge base settings: the guides agents keep from the docs (§4.7).
+	KB *KBConfig `toml:"kb,omitempty"`
+}
+
+// KBConfig is the [kb] table of project.toml.
+type KBConfig struct {
+	Guides []Guide `toml:"guides,omitempty"`
+}
+
+// Guide is a topic the host wants summarized from docs into a knowledge base answer (§4.7). Its id is the slug
+// of its title, which is also its page's name.
+type Guide struct {
+	Title    string   `toml:"title"`
+	Question string   `toml:"question,omitempty"`
+	From     []string `toml:"from"`              // repository-relative globs: * in a name, ** across folders
+	Notes    string   `toml:"notes,omitempty"`   // for the writer
+	Refresh  string   `toml:"refresh,omitempty"` // auto (default) or manual
+}
+
+// ID is the guide's id and page name.
+func (g Guide) ID() string { return Slugify(g.Title) }
+
+// Manual says whether refresh tasks are made only on request.
+func (g Guide) Manual() bool { return strings.EqualFold(strings.TrimSpace(g.Refresh), "manual") }
+
+// Guides lists the project's configured guides.
+func (c ProjectConfig) Guides() []Guide {
+	if c.KB == nil {
+		return nil
+	}
+	return c.KB.Guides
 }
 
 // CreateProject adds a project folder. slug names the folder (lowercase), key prefixes task ids (uppercase).

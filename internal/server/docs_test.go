@@ -105,4 +105,25 @@ func TestDocsREST(t *testing.T) {
 			t.Errorf("insideFolder(%q) allowed", bad)
 		}
 	}
+
+	// Guides (§4.7): the list shows a manual guide as missing; "Make refresh task" opens one task, then refuses.
+	data, _ = os.ReadFile(cfg)
+	os.WriteFile(cfg, append(data, []byte("\n[[kb.guides]]\ntitle = \"Intro guide\"\nfrom = [\"Docs/*.md\"]\nrefresh = \"manual\"\n")...), 0o644)
+	if err := p.ReloadConfig(); err != nil {
+		t.Fatal(err)
+	}
+	var guides []mcpserver.GuideState
+	if br.do("GET", "/api/guides/rpg", nil, &guides); len(guides) != 1 || guides[0].State != "missing" || !guides[0].Manual {
+		t.Fatalf("guides = %+v", guides)
+	}
+	var made map[string][]string
+	if code := br.do("POST", "/api/guides/rpg/intro-guide/task", nil, &made); code != 200 || len(made["created"]) != 1 {
+		t.Errorf("make refresh task = %d %+v", code, made)
+	}
+	if code := br.do("POST", "/api/guides/rpg/intro-guide/task", nil, nil); code != 400 {
+		t.Errorf("second make refresh task = %d, want 400", code)
+	}
+	if br.do("GET", "/api/guides/rpg", nil, &guides); guides[0].Task != made["created"][0] {
+		t.Errorf("guide does not show its task: %+v", guides[0])
+	}
 }

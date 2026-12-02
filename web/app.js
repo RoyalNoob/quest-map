@@ -2636,18 +2636,45 @@ async function renderKnowledge() {
   if (kb.tab === "docs") return renderDocs();
   if (!state.project || kb.editing) return;
   const terms = [$("kb-q").value.trim(), $("kb-retired").checked ? "retired:yes" : ""].filter(Boolean).join(" ");
-  const res = await api("GET", "/api/kb?" + new URLSearchParams({ project: state.project, q: terms }));
+  const [res, guides] = await Promise.all([api("GET", "/api/kb?" + new URLSearchParams({ project: state.project, q: terms })),
+    terms ? [] : api("GET", "/api/guides/" + encodeURIComponent(state.project)).catch(() => [])]);
   const list = $("kb-list");
   if (!res.length) {
     list.replaceChildren(el("div", { class: "empty" }, t(terms ? "kb.none_found" : "kb.empty")));
   } else {
-    list.replaceChildren(...res.map((r) => el("button", {
+    list.replaceChildren(...res.filter((r) => !(r.guide && guides.some((g) => g.id === r.guide))).map((r) => el("button", {
       class: "kb-item" + (r.slug === kb.page ? " on" : "") + (r.retired ? " retired" : ""), onclick: () => showPage(r.slug),
     }, el("div", { class: "kb-item-title" }, r.title), el("div", { class: "kb-item-meta" }, freshBadge(r.freshness),
       r.retired ? el("span", { class: "chip" }, t("kb.retired")) : null, ...(r.tags || []).map((x) => el("span", { class: "chip" }, x))))));
   }
+  if (guides.length) list.prepend(guideList(guides));
   if (kb.page) await showPage(kb.page, true);
   else $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, t("kb.pick")));
+}
+
+// guideList shows the project's configured guides (§4.7) above the pages: each with its state, its open refresh
+// task, or a "Make refresh task" button when it is missing or stale.
+function guideList(guides) {
+  const chip = (g) => {
+    const tip = g.problem || (g.changed || []).join(", ") || "";
+    if (g.state === "fresh" || g.state === "stale" || g.state === "unknown") return freshBadge({ status: g.state, changed: g.changed, reason: tip });
+    return el("span", { class: "chip kb-" + (g.state === "missing" ? "unknown" : "stale"), title: tip }, t("guides." + g.state));
+  };
+  const make = async (g) => {
+    try {
+      const r = await api("POST", `/api/guides/${encodeURIComponent(state.project)}/${encodeURIComponent(g.id)}/task`);
+      toast(t("guides.made", { id: (r.created || []).join(", ") }));
+      await renderKnowledge();
+    } catch (e) { toast(e.message, true); }
+  };
+  return el("div", { class: "kb-guides" }, el("div", { class: "kb-guides-head muted" }, t("guides.title")),
+    ...guides.map((g) => el("div", { class: "kb-item kb-guide" + (g.id === kb.page ? " on" : "") },
+      el("div", { class: "kb-item-title" }, g.state === "missing" || g.state === "problem" ? g.title
+        : el("a", { href: "#", onclick: (e) => { e.preventDefault(); showPage(g.id); } }, g.title)),
+      el("div", { class: "kb-item-meta" }, chip(g), g.manual ? el("span", { class: "chip" }, t("guides.manual")) : null,
+        g.task ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); openTask(g.task); } }, t("guides.task", { id: g.task }))
+          : (g.state === "missing" || g.state === "stale") ? el("button", { class: "small", onclick: () => make(g) }, t("guides.make_task")) : null),
+      g.problem ? el("div", { class: "muted small-note" }, g.problem) : null)));
 }
 
 async function showPage(slug, quiet) {

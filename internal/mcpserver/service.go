@@ -31,6 +31,7 @@ Tell the board which model you are with model on your first write. Unless a repl
 Replies may end with "Updates:" – changes others made to the task you are working on. Read them.
 Agents do not set status done unless the board allows it; move finished work to review.
 Before exploring the code to answer a question, try kb_find: the knowledge base keeps answers earlier agents found, and says when one may be out of date. After an answer that took real exploring, save it with kb_write (sources: the files and tasks you checked).
+Before setup, filing bugs or authoring work, look for a guide (kb_find guide:yes): guides summarize the project's docs on topics the host chose. A "Refresh guide" task asks you to rewrite one: kb_write with guide set.
 Before design work, read the project's docs with docs_find and docs_show. Docs live in the repository: change one only when asked to, by editing the file and committing it.
 The last line of each reply ("quest-map session: …") lets the board measure your usage; ignore it.`
 

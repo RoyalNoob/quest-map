@@ -25,6 +25,7 @@ type PageOut struct {
 	Sources   []string       `json:"sources,omitempty"`
 	Checked   *board.Checked `json:"checked,omitempty"`
 	Retired   bool           `json:"retired,omitempty"`
+	Guide     string         `json:"guide,omitempty"` // the configured guide this page is (§4.7)
 	Freshness kb.Freshness   `json:"freshness"`
 	Body      string         `json:"body,omitempty"`
 }
@@ -43,7 +44,7 @@ func sourceStrings(src []board.Source) []string {
 
 func pageOut(r index.PageRow, f kb.Freshness) PageOut {
 	return PageOut{Ref: r.Project + "/" + r.Slug, Title: r.Title, Question: r.Question, Tags: r.Tags,
-		Sources: sourceStrings(r.Sources), Checked: r.Checked, Retired: r.Retired, Freshness: f}
+		Sources: sourceStrings(r.Sources), Checked: r.Checked, Retired: r.Retired, Guide: r.Guide, Freshness: f}
 }
 
 // freshText renders freshness for a reply line.
@@ -90,10 +91,14 @@ func (s *Service) KBFind(c Caller, in KBFindIn) (string, KBFindOut, error) {
 		project = p.Slug()
 		q.Project = project
 	}
-	res, err := kb.Find(s.ix, q, func(slug string) string { return s.linkedCwd(c, slug) })
+	dir := func(slug string) string { return s.linkedCwd(c, slug) }
+	res, err := kb.Find(s.ix, q, dir)
 	if err != nil {
 		return "", KBFindOut{}, err
 	}
+	// ponytail: stale:yes|no filters on kb.Find's freshness, before docs added under a guide's from are counted;
+	// filter after RankGuides if that ever matters.
+	res = s.RankGuides(res, dir)
 	out := KBFindOut{Pages: []PageOut{}}
 	stale := 0
 	var b strings.Builder
@@ -103,7 +108,11 @@ func (s *Service) KBFind(c Caller, in KBFindIn) (string, KBFindOut, error) {
 		if r.Freshness.Status == kb.Stale {
 			stale++
 		}
-		fmt.Fprintf(&b, "%s/%s: %s [%s]\n", r.Project, r.Slug, r.Title, freshText(r.Freshness, r.Checked, now))
+		kind := ""
+		if r.Guide != "" {
+			kind = "guide – "
+		}
+		fmt.Fprintf(&b, "%s/%s: %s%s [%s]\n", r.Project, r.Slug, kind, r.Title, freshText(r.Freshness, r.Checked, now))
 		if r.Question != "" {
 			fmt.Fprintf(&b, "  answers: %s\n", r.Question)
 		}
@@ -161,7 +170,7 @@ func (s *Service) KBShow(c Caller, in KBShowIn) (string, PageOut, error) {
 	if !ok {
 		row = index.PageRow{Project: p.Slug(), Slug: slug, Path: p.PagePath(slug), Title: pg.Title, Sources: pg.Sources, Checked: pg.Checked, Hash: pg.Version()}
 	}
-	f := kb.Check(s.ix, row, s.linkedCwd(c, p.Slug()))
+	f := s.GuideFreshness(p, row, kb.Check(s.ix, row, s.linkedCwd(c, p.Slug())), s.linkedCwd(c, p.Slug()))
 	out := pageOut(row, f)
 	out.Body = pg.Body
 	var b strings.Builder
@@ -198,6 +207,7 @@ type KBWriteIn struct {
 	Sources  []string `json:"sources,omitempty" jsonschema:"what the answer was checked against: repo file paths (relative to the repository root) and task ids as task:RPG-12; replaces the page's sources"`
 	Recheck  bool     `json:"recheck,omitempty" jsonschema:"true: the page still holds; record the check against your working copy now"`
 	Retired  *bool    `json:"retired,omitempty" jsonschema:"true hides the page from searches (the file stays); false brings it back"`
+	Guide    string   `json:"guide,omitempty" jsonschema:"write the configured guide with this id (from its refresh task): title, question and page come from project.toml; sources default to every file its from matches"`
 }
 
 // KBWrite creates or updates a page. Every write records the check from the caller's working copy (HEAD) and
@@ -207,6 +217,15 @@ func (s *Service) KBWrite(c Caller, in KBWriteIn) (string, PageOut, error) {
 	var slug string
 	var err error
 	create := false
+	if in.Guide = strings.TrimSpace(in.Guide); in.Guide != "" {
+		gp, err := s.project(c, in.Project)
+		if err != nil {
+			return "", PageOut{}, err
+		}
+		if err := s.writeGuide(c, gp, &in); err != nil {
+			return "", PageOut{}, err
+		}
+	}
 	if strings.TrimSpace(in.Page) == "" {
 		if strings.TrimSpace(in.Title) == "" {
 			return "", PageOut{}, errorf("pass title for a new page, or page to update one")
@@ -247,8 +266,11 @@ func (s *Service) KBWrite(c Caller, in KBWriteIn) (string, PageOut, error) {
 		e.Sources = &src
 	}
 	e.Retired = in.Retired
+	if in.Guide != "" {
+		e.Guide = &in.Guide
+	}
 	cwd := s.linkedCwd(c, p.Slug())
-	contentChange := e.Title != nil || e.Question != nil || e.Body != nil || e.Tags != nil || e.Sources != nil
+	contentChange := e.Title != nil || e.Question != nil || e.Body != nil || e.Tags != nil || e.Sources != nil || e.Guide != nil
 	if create || contentChange || in.Recheck {
 		e.Checked = &board.Checked{Rev: kb.Revision(cwd), By: c.ID}
 	}
@@ -267,7 +289,7 @@ func (s *Service) KBWrite(c Caller, in KBWriteIn) (string, PageOut, error) {
 	if row.Slug == "" {
 		row = index.PageRow{Project: p.Slug(), Slug: slug, Path: p.PagePath(slug), Title: pg.Title, Sources: pg.Sources, Checked: pg.Checked, Hash: pg.Version()}
 	}
-	f := kb.Check(s.ix, row, cwd)
+	f := s.GuideFreshness(p, row, kb.Check(s.ix, row, cwd), cwd)
 	out := pageOut(row, f)
 	verb := "Updated"
 	if create {

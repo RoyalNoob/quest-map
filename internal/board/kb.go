@@ -51,6 +51,7 @@ type Page struct {
 	Retired  bool
 	Created  time.Time
 	Body     string
+	Guide    string // the configured guide this page is (§4.7), "" for an ordinary answer
 
 	doc     *yaml.Node // parsed front matter, kept so unknown keys and comments survive a write
 	crlf    bool
@@ -104,6 +105,7 @@ func ParsePage(data []byte) (*Page, error) {
 		Checked  *Checked `yaml:"checked"`
 		Retired  bool     `yaml:"retired"`
 		Created  time.Time
+		Guide    string
 	}
 	m := doc.Content[0]
 	for i := 0; i+1 < len(m.Content); i += 2 {
@@ -124,6 +126,8 @@ func ParsePage(data []byte) (*Page, error) {
 			err = v.Decode(&f.Retired)
 		case "created":
 			err = v.Decode(&f.Created)
+		case "guide":
+			err = v.Decode(&f.Guide)
 		}
 		if err != nil {
 			return nil, &ParseError{Err: fmt.Errorf("%s: %w", k, err)}
@@ -134,6 +138,7 @@ func ParsePage(data []byte) (*Page, error) {
 	}
 	pg.Title, pg.Tags, pg.Question, pg.Sources, pg.Checked, pg.Retired, pg.Created =
 		f.Title, f.Tags, f.Question, f.Sources, f.Checked, f.Retired, f.Created
+	pg.Guide = strings.TrimSpace(f.Guide)
 	pg.Body = strings.Trim(rest, "\n")
 	return pg, nil
 }
@@ -182,6 +187,9 @@ func (pg *Page) Render() ([]byte, error) {
 	}
 	set("retired", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!bool", Value: fmt.Sprint(pg.Retired)})
 	set("created", timeNode(pg.Created))
+	if pg.Guide != "" {
+		set("guide", strNode(pg.Guide))
+	}
 	var fm bytes.Buffer
 	enc := yaml.NewEncoder(&fm)
 	enc.SetIndent(2)
@@ -292,6 +300,7 @@ type PageEdit struct {
 	Sources  *[]Source
 	Body     *string
 	Retired  *bool
+	Guide    *string // marks the page as a configured guide (§4.7)
 	// Checked, when set, replaces the page's check (a write or recheck from an agent's working copy).
 	Checked *Checked
 	// Version, when set, refuses the write if the page file changed since it was read (ErrConflict).
@@ -358,6 +367,7 @@ func (p *Project) WritePage(slug string, create bool, e PageEdit, by Actor) (*Pa
 			changed = append(changed, "sources")
 		}
 	}
+	str("guide", &pg.Guide, e.Guide)
 	if e.Retired != nil && *e.Retired != pg.Retired {
 		pg.Retired = *e.Retired
 		changed = append(changed, "retired")

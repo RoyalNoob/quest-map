@@ -9,6 +9,7 @@ import (
 	"github.com/RoyalNoob/quest-map/internal/board"
 	"github.com/RoyalNoob/quest-map/internal/index"
 	"github.com/RoyalNoob/quest-map/internal/kb"
+	"github.com/RoyalNoob/quest-map/internal/mcpserver"
 )
 
 // REST for the knowledge base (§4.5), mirroring kb_find / kb_show / kb_write for the web UI. Freshness is
@@ -21,6 +22,34 @@ func (s *Server) kbRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/kb/{project}/{slug}", s.api(s.apiKBShow))
 	mux.HandleFunc("PUT /api/kb/{project}/{slug}", s.api(s.apiKBEdit))
 	mux.HandleFunc("GET /api/tasks/{id}/kb", s.api(s.apiTaskKB))
+	mux.HandleFunc("GET /api/guides/{project}", s.api(s.apiGuides))
+	mux.HandleFunc("POST /api/guides/{project}/{id}/task", s.api(s.apiGuideTask))
+}
+
+// apiGuides lists the project's configured guides and how each stands in its working folder (§4.7).
+func (s *Server) apiGuides(r *http.Request) (any, error) {
+	p, err := s.projectArg(r.PathValue("project"))
+	if err != nil {
+		return nil, err
+	}
+	out := s.MCP.Guides(mcpserver.Caller{}, p)
+	if out == nil {
+		out = []mcpserver.GuideState{}
+	}
+	return out, nil
+}
+
+// apiGuideTask is "Make refresh task": it opens the refresh task of one guide, manual ones too.
+func (s *Server) apiGuideTask(r *http.Request) (any, error) {
+	p, err := s.projectArg(r.PathValue("project"))
+	if err != nil {
+		return nil, err
+	}
+	created, err := s.MCP.RefreshGuides(p, r.PathValue("id"))
+	if err != nil {
+		return nil, badRequest("%s", err)
+	}
+	return map[string][]string{"created": created}, nil
 }
 
 type pageJSON struct {
@@ -52,6 +81,7 @@ func (s *Server) apiKBFind(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	res = s.MCP.RankGuides(res, s.workdirOf)
 	if res == nil {
 		res = []kb.Result{}
 	}
@@ -82,7 +112,9 @@ func (s *Server) showPage(p *board.Project, slug string) (any, error) {
 		return nil, err
 	}
 	row := s.rowOf(p, pg)
-	return pageJSON{Result: kb.Result{PageRow: row, Freshness: kb.Check(s.Index, row, s.workdirOf(p.Slug()))}, Body: pg.Body, Version: pg.Version()}, nil
+	dir := s.workdirOf(p.Slug())
+	f := s.MCP.GuideFreshness(p, row, kb.Check(s.Index, row, dir), dir)
+	return pageJSON{Result: kb.Result{PageRow: row, Freshness: f}, Body: pg.Body, Version: pg.Version()}, nil
 }
 
 func (s *Server) apiKBShow(r *http.Request) (any, error) {

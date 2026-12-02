@@ -637,13 +637,13 @@ setup, how to file a bug, level authoring practices – so an agent gets the sho
 behind it as sources. quest-map never calls a model itself: agents write guides through ordinary tasks, so
 the binary needs no API keys, any agent vendor works, and each guide's cost is measured on its task.
 
-Setup, in `project.toml` (Settings has a form that writes it):
+Setup, in `project.toml` (by hand for now; a Settings form that writes it is a follow-up):
 
 ```toml
 [[kb.guides]]
 title    = "Dev environment setup"                        # the page title; its slug is the guide id
 question = "How do I set up a dev machine for this project?"
-from     = ["Docs/setup/**", "README.md"]                 # repository-relative globs: * in a name, ** across folders
+from     = ["Docs/setup/**", "README.md"]                 # repository-relative: * in a name, ** across folders, a folder = all in it
 notes    = "Windows first; exact tool versions; link the source docs."   # optional, for the writer
 refresh  = "auto"                                         # auto (default) or manual
 ```
@@ -651,17 +651,19 @@ refresh  = "auto"                                         # auto (default) or ma
 Rules:
 - A guide's page is `projects/<slug>/kb/<id>.md` with `guide: <id>` in its front matter; everything else is
   §4.5. Its sources are the files `from` matches in the working copy it was written from, so its freshness
-  is the docs' freshness: a changed, added-to or removed doc makes it `stale`. `from` that matches more than
-  200 files, no files, or leaves the repository is a config warning (`GET /api/warnings`, `kb`).
-- `kb_write` with `guide: <id>` takes title and question from the config and refuses the page if its sources
-  leave out a file that `from` matches now (it names them), so freshness never misses a doc. A file added to
+  is the docs' freshness: a changed, added-to or removed doc makes it `stale`. Globs ignore case, skip hidden
+  files and folders, and do not follow symlinks. `from` that matches more than 200 files, no files, or leaves
+  the repository puts the guide in the `problem` state with the reason (guide list, below).
+- `kb_write` with `guide: <id>` takes title and question from the config and must run in a working copy of
+  the repository. Without `sources` it uses every file `from` matches; with them it refuses the page if they
+  leave out a matched file (it names them), so freshness never misses a doc. A file added to
   the docs later that `from` matches also makes the guide `stale`.
-- **Refresh tasks**: the server checks guides against the project's working folder (§6) when it starts, when
-  the watcher sees a change under a `from` path, and when the config changes. A guide that is missing or
+- **Refresh tasks**: the server checks guides against the project's working folder (§6) when it starts and
+  then every 10 minutes (it does not watch the repository). A guide that is missing or
   `stale` gets a task, created by "quest-map (guides)": title "Refresh guide: <title>", doer agent, label `kb`,
   field `guide: <id>`, and a body with the question, notes, matched files and changed sources, ending with the
-  `kb_write` call to make. There is never more than one open task per guide; while one is open, nothing new
-  is created. With `refresh = "manual"` no task is made; the Knowledge view shows the guide as stale with a
+  `kb_write` call to make. There is never more than one open (not done) task per guide – one in review
+  counts – and while one is open, nothing new is created. With `refresh = "manual"` no task is made; the Knowledge view shows the guide as stale with a
   "Make refresh task" button that creates the same task. No working folder → nothing automatic, and Settings
   says so.
 - The refresh task follows the normal flow: an agent claims it, writes the page, moves the task to review.
@@ -670,7 +672,10 @@ Rules:
   `notes`.
 - Lookups: `kb_find` ranks fresh guides above other answers and replies mark them; `kb_find guide:yes` lists
   only guides. The server instructions tell agents to look for a guide before setup, filing bugs or authoring
-  work. The Knowledge view lists guides with their state (fresh, stale, missing, refresh task).
+  work. The Knowledge view lists the configured guides above the pages, each with its state (`fresh`,
+  `stale`, `unknown`, `missing`, `problem` with the reason), its open refresh task or the "Make refresh task"
+  button. REST: `GET /api/guides/<project>` (the list) and `POST /api/guides/<project>/<id>/task` (the
+  button; refused when the guide needs no task or already has one).
 
 Not in M13: guides from tasks (e.g. a bug-report guide from closed bugs), scheduled refreshes, guides across
 projects.
@@ -1294,7 +1299,7 @@ After v1:
   board folder; a path outside the docs folder and a non-image file are refused.
 
 **M13 – Guides**
-- §4.7: `[[kb.guides]]` config and Settings form, `from` globs, `guide:` pages with the coverage check on
+- §4.7: `[[kb.guides]]` config, `from` globs, `guide:` pages with the coverage check on
   `kb_write`, refresh tasks (auto and manual, one open per guide), guide ranking and `guide:yes`, guide states
   in the Knowledge view.
 - Done when: in a real git repo with `Docs/`, a configured guide with no page gets one refresh task; an

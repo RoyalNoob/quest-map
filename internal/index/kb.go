@@ -19,7 +19,7 @@ import (
 const kbSchema = `
 CREATE TABLE kb (id INTEGER PRIMARY KEY, path TEXT UNIQUE NOT NULL, project TEXT NOT NULL, slug TEXT NOT NULL,
   title TEXT, tags TEXT, question TEXT, sources TEXT, rev TEXT, checked_at TEXT, checked_by TEXT, retired INTEGER,
-  created TEXT, hash TEXT, parse_error TEXT);
+  created TEXT, hash TEXT, parse_error TEXT, guide TEXT);
 CREATE INDEX kb_project ON kb(project, slug);
 CREATE VIRTUAL TABLE kb_fts USING fts5(title, question, tags, body, tokenize='trigram');
 CREATE TABLE kb_fresh (path TEXT NOT NULL, hash TEXT NOT NULL, head TEXT NOT NULL, status TEXT NOT NULL, changed TEXT,
@@ -39,6 +39,7 @@ type PageRow struct {
 	Checked  *board.Checked `json:"checked,omitempty"`
 	Retired  bool           `json:"retired,omitempty"`
 	Created  string         `json:"created,omitempty"`
+	Guide    string         `json:"guide,omitempty"` // the configured guide this page is (§4.7)
 	Hash     string         `json:"-"`
 	Rank     float64        `json:"-"`
 }
@@ -125,8 +126,8 @@ func refreshPageTx(tx *sql.Tx, project, path string) (bool, error) {
 	if !pg.Created.IsZero() {
 		created = pg.Created.UTC().Format(time.RFC3339)
 	}
-	res, err := tx.Exec(`INSERT INTO kb (path, project, slug, title, tags, question, sources, rev, checked_at, checked_by, retired, created, hash)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`, path, project, slug, pg.Title, string(tags), pg.Question, string(sources), rev, at, by, pg.Retired, created, hash)
+	res, err := tx.Exec(`INSERT INTO kb (path, project, slug, title, tags, question, sources, rev, checked_at, checked_by, retired, created, hash, guide)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, path, project, slug, pg.Title, string(tags), pg.Question, string(sources), rev, at, by, pg.Retired, created, hash, pg.Guide)
 	if err != nil {
 		return false, err
 	}
@@ -171,6 +172,7 @@ type PageQuery struct {
 	Tags    []string
 	Source  string
 	Retired bool
+	Guide   bool // only guide pages (§4.7)
 	Limit   int
 }
 
@@ -221,6 +223,9 @@ func (ix *Index) FindPages(q PageQuery) ([]PageRow, error) {
 	if !q.Retired {
 		where = append(where, "NOT k.retired")
 	}
+	if q.Guide {
+		where = append(where, "IFNULL(k.guide,'') != ''")
+	}
 	for _, tag := range q.Tags {
 		where = append(where, "EXISTS (SELECT 1 FROM json_each(k.tags) WHERE lower(value) = lower(?))")
 		args = append(args, tag)
@@ -241,7 +246,7 @@ func (ix *Index) FindPages(q PageQuery) ([]PageRow, error) {
 		return nil, nil // only words too short or too common to search for
 	}
 	rows, err := ix.db.Query(`SELECT k.project, k.slug, k.path, k.title, k.tags, IFNULL(k.question,''), k.sources, IFNULL(k.rev,''),
-		IFNULL(k.checked_at,''), IFNULL(k.checked_by,''), k.retired, IFNULL(k.created,''), k.hash, `+rank+` AS r
+		IFNULL(k.checked_at,''), IFNULL(k.checked_by,''), k.retired, IFNULL(k.created,''), k.hash, IFNULL(k.guide,''), `+rank+` AS r
 		FROM `+from+` WHERE `+strings.Join(where, " AND ")+` ORDER BY `+order+` LIMIT ?`, append(args, q.Limit)...)
 	if err != nil {
 		return nil, err
@@ -251,7 +256,7 @@ func (ix *Index) FindPages(q PageQuery) ([]PageRow, error) {
 	for rows.Next() {
 		var r PageRow
 		var tags, sources, rev, at, by string
-		if err := rows.Scan(&r.Project, &r.Slug, &r.Path, &r.Title, &tags, &r.Question, &sources, &rev, &at, &by, &r.Retired, &r.Created, &r.Hash, &r.Rank); err != nil {
+		if err := rows.Scan(&r.Project, &r.Slug, &r.Path, &r.Title, &tags, &r.Question, &sources, &rev, &at, &by, &r.Retired, &r.Created, &r.Hash, &r.Guide, &r.Rank); err != nil {
 			return nil, err
 		}
 		json.Unmarshal([]byte(tags), &r.Tags)

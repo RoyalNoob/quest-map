@@ -114,6 +114,25 @@ write and fix pages too.
 
 Pages are Markdown files in `projects/<project>/kb/`.
 
+### Guides
+
+A guide is a page agents keep up to date from your docs on a topic you choose: dev environment setup, how to
+file a bug, level authoring practices. List them in `projects/<project>/project.toml`:
+
+```toml
+[[kb.guides]]
+title    = "Dev environment setup"
+question = "How do I set up a dev machine for this project?"
+from     = ["Docs/setup/**", "README.md"]   # the docs it summarizes, relative to the repository root
+notes    = "Windows first; exact tool versions."
+refresh  = "auto"                           # or "manual"
+```
+
+quest-map checks guides against the project's working folder at start and every 10 minutes. A guide with no
+page yet, or whose docs changed (or got a new file under `from`), gets one **Refresh guide** task for an agent;
+no second task opens while that one is not done. Manual guides get a **Make refresh task** button instead.
+Guides are listed above the pages with their state, and agents find them first.
+
 ### Docs
 
 The **Docs** tab shows the project's design docs, specs and guides: Markdown files in a docs folder of the

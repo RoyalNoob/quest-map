@@ -34,7 +34,7 @@ type Freshness struct {
 	Reason  string   `json:"reason,omitempty"`  // why it is unknown
 }
 
-// Query is a parsed kb search: free words plus tag:, source:, stale:yes|no and retired:yes terms.
+// Query is a parsed kb search: free words plus tag:, source:, stale:yes|no, retired:yes and guide:yes terms.
 type Query struct {
 	index.PageQuery
 	Stale string // "", "yes" or "no"
@@ -61,6 +61,8 @@ func ParseQuery(s string) (Query, error) {
 			q.Stale = val
 		case "retired":
 			q.Retired = val == "yes"
+		case "guide":
+			q.Guide = val == "yes"
 		default:
 			q.Words = append(q.Words, w) // e.g. "error:" in a question is a word
 		}
