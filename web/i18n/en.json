@@ -431,7 +431,7 @@
  "project.open_count": "{open} open",
  "project.renamed": "Project renamed.",
  "rel.col_date": "date",
- "rel.col_id": "id",
+ "rel.col_id": "ID",
  "rel.col_notes": "notes",
  "rel.col_open": "open found in",
  "rel.col_revision": "revision",

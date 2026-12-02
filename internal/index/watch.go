@@ -216,7 +216,9 @@ func (w *Watcher) refreshPage(path string) {
 func (w *Watcher) scanPages(dir string) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		w.report(err)
+		if !errors.Is(err, fs.ErrNotExist) { // a project without pages has no kb folder
+			w.report(err)
+		}
 		return
 	}
 	for _, e := range entries {

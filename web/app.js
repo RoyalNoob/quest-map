@@ -64,7 +64,14 @@ const tx = (key, vars) => t(key, vars);
 const fmtUSD = (v) => new Intl.NumberFormat(i18n.lang, { style: "currency", currency: "USD" }).format(v);
 const fmtNum = (n) => new Intl.NumberFormat(i18n.lang).format(n);
 const fmtDate = (d) => new Date(d).toLocaleDateString(i18n.lang);
-const fmtDateTime = (d) => new Date(d).toLocaleString(i18n.lang, { dateStyle: "medium", timeStyle: "short" });
+// fmtLogTime writes a time like the task file's log lines ("2026-11-22 19:38", board timezone), so the
+// status history reads the same as the log above it.
+function fmtLogTime(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: (state.meta && state.meta.timezone) || undefined,
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(d)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+}
+const fmtDateTime = (d) =>new Date(d).toLocaleString(i18n.lang, { dateStyle: "medium", timeStyle: "short" });
 
 // suiteLang returns the project's suite labels for the chosen language ([lang.<code>] in the suite file).
 function suiteLang() {
@@ -1768,7 +1775,7 @@ function fillDrawer(t) {
   // Status changes and people's usage corrections (agents' own usage reports are summed above).
   const hist = t.history.filter((h) => h.kind === "status" || (h.kind === "usage" && h.source === "human"));
   $("d-history").replaceChildren(...(hist.length ? hist.map((h) => el("li", {},
-    el("span", { class: "when" }, fmtDateTime(h.at)),
+    el("span", { class: "when" }, fmtLogTime(h.at)),
     h.kind === "status" ? `${h.from ? label("status", h.from) : tx("history.created")} → ${label("status", h.to)}` : tx("history.correction", { spent: spentText(h.tokens, h.seconds, false) || "0" }),
     el("span", { class: "muted" }, " " + tx(h.model ? "history.by_model" : "history.by", { who: h.session || h.actor || "?", model: h.model }))))
     : [el("li", { class: "muted" }, tx("history.none"))]));
