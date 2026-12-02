@@ -1,7 +1,7 @@
 # Graph Report - quest-map  (2026-12-02)
 
 ## Corpus Check
-- 171 files · ~200,824 words
+- 171 files · ~200,866 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 7, .css 4, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c9e42ece`
+- Built from commit: `616e0c54`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -498,16 +498,16 @@ Nodes (6): New(), clone(), gitT(), repo(), TestBinaryConflictStaysUnresolved(), 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Server` connect `Server` to `add`, `Project`, `Index`, `Lock`, `Service`, `badRequest`, `.FindString`, `server.go`, `Open`, `.routes`, `time.Duration`, `.kbRoutes`, `context.Context`, `Start`, `Running`, `.handler`, `net/http.Request`, `startWithProject`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **What connects `github.com/RoyalNoob/quest-map` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `quest-map – Spec & Plan` be split into smaller, more focused modules?**
   _Cohesion score 0.09420289855072464 - nodes in this community are weakly interconnected._
-- **Why does `Index` connect `Index` to `Project`, `add`, `fixture`, `fixture`, `.FindString`, `Service`, `board.Record`, `Status`, `Board`, `server.go`, `.RepoLink`, `Service`, `Server`, `docs/docs.go`, `time.Duration`, `Running`, `badRequest`, `.termSQL`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `mcpAgent`, `Start`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `builds` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
-- **Why does `Service` connect `Service` to `add`, `Project`, `fixture`, `FormatDuration`, `.FindString`, `server.go`, `Status`, `.DocsShow`, `.RepoLink`, `Service`, `Server`, `workdirs`, `Board`, `TaskOut`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `Index` connect `Index` to `Project`, `add`, `fixture`, `fixture`, `.FindString`, `Service`, `board.Record`, `Status`, `Board`, `server.go`, `.RepoLink`, `Service`, `Server`, `docs/docs.go`, `time.Duration`, `Running`, `badRequest`, `.termSQL`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `run` be split into smaller, more focused modules?**
   _Cohesion score 0.1402116402116402 - nodes in this community are weakly interconnected._

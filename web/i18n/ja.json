@@ -127,6 +127,7 @@
  "drawer.note_empty": "先にメモを入力してください。",
  "drawer.note_placeholder": "変わったこと、決めたこと",
  "drawer.preview": "プレビュー",
+ "drawer.preview_title": "ダブルクリックで編集",
  "drawer.release": "着手を解除",
  "drawer.release_prompt": "{id} の着手を解除しますか? todo に戻ります。次に担当する人へのメモ:",
  "drawer.released": "着手を解除しました",

@@ -127,6 +127,7 @@
  "drawer.note_empty": "請先輸入筆記。",
  "drawer.note_placeholder": "有什麼變更、做了什麼決定",
  "drawer.preview": "預覽",
+ "drawer.preview_title": "按兩下以編輯",
  "drawer.release": "釋出認領",
  "drawer.release_prompt": "要釋出 {id} 的認領嗎?它會回到 todo。給下一位接手者的筆記:",
  "drawer.released": "已釋出認領",

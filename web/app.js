@@ -1606,6 +1606,7 @@ async function openTask(id) {
   catch (e) { toast(e.message, true); return; }
   state.open = task;
   state.dirty = false;
+  state.preview = !!(task.body || "").trim(); // people mostly read a description: show it rendered, edit on demand
   history.replaceState(null, "", "#" + id);
   fillDrawer(task);
   loadLocks(task);
@@ -2292,6 +2293,12 @@ function wire() {
   $("d-body").addEventListener("paste", onPaste);
   $("d-save").addEventListener("click", saveDrawer);
   $("d-preview-toggle").addEventListener("click", () => { state.preview = !state.preview; renderPreview(); });
+  $("d-preview").addEventListener("dblclick", (e) => {
+    if (e.target.closest("a")) return;
+    state.preview = false;
+    renderPreview();
+    $("d-body").focus();
+  });
   $("d-note-add").addEventListener("click", () => drawerAction(async (t) => {
     const text = $("d-note").value.trim();
     if (!text) throw new Error(tx("drawer.note_empty"));

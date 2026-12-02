@@ -128,6 +128,7 @@
  "drawer.note_empty": "Write a note first.",
  "drawer.note_placeholder": "What changed, what was decided",
  "drawer.preview": "Preview",
+ "drawer.preview_title": "Double-click to edit",
  "drawer.release": "Release claim",
  "drawer.release_prompt": "Release {id}? It goes back to todo. Note for whoever picks it up:",
  "drawer.released": "Claim released",
