@@ -3181,13 +3181,17 @@ async function loadTaskDocs(id) {
 const pct = (r) => (r == null ? "–" : new Intl.NumberFormat(i18n.lang, { style: "percent" }).format(r));
 const usd = (v) => (v == null ? "–" : fmtUSD(v));
 const med = (s, n) => (n ? fmtDuration(s) || t("dur.m", { m: 0 }) : "–");
+// insNoPrice: the report has usage of models without a price. A group whose cost is then 0 has an unknown cost,
+// not a free one, so its money cells show "–" (the note under the tables says how to add prices).
+let insNoPrice = false;
+const cost = (m, v) => (insNoPrice && !m.cost_usd ? "–" : usd(v));
 
 // Each metric: its catalog key (ins.<key> and ins.<key>_help), and its value and sample size from a Metrics object.
 const INSIGHT_ROWS = [
   ["first_pass", (m) => [pct(m.first_pass_rate), m.decided]],
-  ["cost_accepted", (m) => [usd(m.cost_per_accepted), m.done]],
-  ["waste", (m) => [usd(m.waste_usd), m.waste_tasks]],
-  ["rework", (m) => [m.reviewed ? t("ins.rework_value", { moves: m.rework_moves, tok: fmtTokens(m.rework_tokens), cost: usd(m.rework_usd) }) : "–", m.reviewed]],
+  ["cost_accepted", (m) => [cost(m, m.cost_per_accepted), m.done]],
+  ["waste", (m) => [cost(m, m.waste_usd), m.waste_tasks]],
+  ["rework", (m) => [m.reviewed ? t("ins.rework_value", { moves: m.rework_moves, tok: fmtTokens(m.rework_tokens), cost: cost(m, m.rework_usd) }) : "–", m.reviewed]],
   ["reopened", (m) => [pct(m.reopen_rate) + (m.regressions ? " " + t("ins.regressions", { n: m.regressions }) : ""), m.reached_done]],
   ["abandoned", (m) => [pct(m.abandon_rate), m.claims]],
   ["review_wait", (m) => [med(m.review_wait_median_s, m.review_wait_n), m.review_wait_n]],
@@ -3196,7 +3200,7 @@ const INSIGHT_ROWS = [
   ["review_done", (m) => [med(m.review_to_done_median_s, m.review_to_done_n), m.review_to_done_n]],
   ["coverage", (m) => [pct(m.coverage), m.worked]],
   ["measured", (m) => [pct(m.measured_share), m.with_usage]],
-  ["total_cost", (m) => [usd(m.cost_usd), m.tasks]],
+  ["total_cost", (m) => [cost(m, m.cost_usd), m.tasks]],
 ];
 
 function insightCell(m, fn) {
@@ -3215,6 +3219,7 @@ async function renderInsights() {
     box.replaceChildren(el("div", { class: "empty" }, t("ins.empty")));
     return;
   }
+  insNoPrice = !!(rep.unpriced && rep.unpriced.length);
   const tables = rep.groups.map((g) => el("section", { class: "ins-group" },
     g.name ? el("h3", {}, rep.by === "discipline" ? label("discipline", g.name) : g.name) : null,
     el("table", { class: "insights" },
@@ -3232,7 +3237,7 @@ function insightQueue(days) {
   if (!days || !days.length) return null;
   const max = Math.max(1, ...days.map((d) => d.depth));
   return el("section", { class: "ins-queue" },
-    el("h3", {}, t("ins.queue")),
+    el("h3", {}, t("ins.queue"), el("span", { class: "muted" }, " · " + t("ins.queue_peak", { n: max }))),
     el("div", { class: "qbars" }, days.map((d) => {
       const bar = el("span", { class: "qbar", title: t("ins.queue_day", { day: fmtDate(d.day + "T12:00:00"), depth: d.depth, review: d.to_review, done: d.to_done }) });
       bar.style.height = Math.max(2, (d.depth / max) * 100) + "%"; // CSSOM, allowed by the page's CSP
