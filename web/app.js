@@ -2693,7 +2693,9 @@ function guideList(guides) {
     } catch (e) { toast(e.message, true); }
   };
   return el("div", { class: "kb-guides" }, el("div", { class: "kb-guides-head muted" }, t("guides.title")),
-    ...guides.map((g) => el("div", { class: "kb-item kb-guide" + (g.id === kb.page ? " on" : "") },
+    ...guides.map((g) => el("div", { class: "kb-item kb-guide" + (g.id === kb.page ? " on" : "") + (g.state === "missing" || g.state === "problem" ? "" : " has-page"),
+      // The whole card opens the page; its own links and buttons (the title, the task, Make refresh task) do their own thing.
+      onclick: (e) => { if (e.currentTarget.classList.contains("has-page") && !e.target.closest("a, button")) showPage(g.id); } },
       el("div", { class: "kb-item-title" }, g.state === "missing" || g.state === "problem" ? g.title
         : el("a", { href: "#", onclick: (e) => { e.preventDefault(); showPage(g.id); } }, g.title)),
       el("div", { class: "kb-item-meta" }, chip(g), g.manual ? el("span", { class: "chip" }, t("guides.manual")) : null,

@@ -1,7 +1,7 @@
 # Graph Report - quest-map  (2026-12-02)
 
 ## Corpus Check
-- 167 files · ~195,816 words
+- 167 files · ~195,863 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 7, .css 4, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1f0ab29`
+- Built from commit: `2c98d422`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -124,16 +124,16 @@
 10. `Caller` - 51 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `2. Concepts` --references--> `agent`  [INFERRED]
-  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
-- `3.6 Activity: usage and status changes` --references--> `agent`  [INFERRED]
-  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
 - `4.2 Adapters` --references--> `lore`  [INFERRED]
   GAMEDEV_BOARD_SPEC.md → internal/adapter/locks.go
 - `4.3 The game-dev suite (`gamedev-unreal`)` --references--> `lore`  [INFERRED]
   GAMEDEV_BOARD_SPEC.md → internal/adapter/locks.go
-- `5. VCS detection` --references--> `repo_link()`  [INFERRED]
-  GAMEDEV_BOARD_SPEC.md → scripts/kanzo_export.py
+- `How work flows` --references--> `agent`  [INFERRED]
+  docs/guide.md → internal/mcpproxy/e2e_test.go
+- `2. Concepts` --references--> `agent`  [INFERRED]
+  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
+- `3.6 Activity: usage and status changes` --references--> `agent`  [INFERRED]
+  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
 
 ## Import Cycles
 - None detected.
@@ -476,17 +476,17 @@ Nodes (4): FindOptions, parseTS(), splitList(), index_FindAll()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `mcpAgent`, `Open`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Why does `Server` connect `net/http.Request` to `Service`, `server.go`, `.catalog`, `Open`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `Syncer`, `.api`, `startWithProject`, `Project`, `Index`, `add`, `time.Duration`, `badRequest`, `hub`, `.kbRoutes`, `.handler`, `Running`, `localIndex`, `.FindString`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **What connects `github.com/RoyalNoob/quest-map` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `quest-map – Spec & Plan` be split into smaller, more focused modules?**
   _Cohesion score 0.09420289855072464 - nodes in this community are weakly interconnected._
-- **Why does `Server` connect `net/http.Request` to `Service`, `server.go`, `.catalog`, `Open`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `Syncer`, `.api`, `startWithProject`, `Project`, `Index`, `add`, `time.Duration`, `badRequest`, `hub`, `.kbRoutes`, `.handler`, `Running`, `localIndex`, `.FindString`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `Service` connect `Service` to `Project`, `Find`, `add`, `server.go`, `time.Time`, `.DocsShow`, `connect`, `.New`, `Open`, `Caller`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `github.com/RoyalNoob/quest-map/internal/board.Project`, `Board`, `net/http.Request`, `.RepoLink`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `builds` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
+- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `mcpAgent`, `Open`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Should `main.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.06542443064182195 - nodes in this community are weakly interconnected._
-- **Should `steps` be split into smaller, more focused modules?**
-  _Cohesion score 0.07977207977207977 - nodes in this community are weakly interconnected._
