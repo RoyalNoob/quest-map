@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `24c7f93a`
+- Built from commit: `5825293a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -120,9 +120,9 @@
 5. `Task` - 70 edges
 6. `Index` - 67 edges
 7. `el()` - 61 edges
-8. `Caller` - 52 edges
-9. `api()` - 52 edges
-10. `wire()` - 52 edges
+8. `api()` - 52 edges
+9. `wire()` - 52 edges
+10. `Caller` - 52 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `4.2 Adapters` --references--> `lore`  [INFERRED]
@@ -486,16 +486,16 @@ Nodes (4): loreRemote(), LoreRoot(), TestLoreDetector(), writeLoreWorkspace()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Server` connect `Server` to `Service`, `server.go`, `.m5Routes`, `Open`, `Service`, `Lock`, `Syncer`, `net/http.Request`, `startWithProject`, `Project`, `Index`, `time.Duration`, `badRequest`, `.routes`, `hub`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `.Projects`, `Running`, `.handler`, `localIndex`, `lockable`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **What connects `github.com/RoyalNoob/quest-map` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `quest-map – Spec & Plan` be split into smaller, more focused modules?**
   _Cohesion score 0.09420289855072464 - nodes in this community are weakly interconnected._
-- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `mcpAgent`, `Open`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `Service` connect `Service` to `Project`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `time.Time`, `server.go`, `Board`, `.DocsShow`, `.Projects`, `Open`, `Service`, `.project`, `Server`, `workdirs`, `.Show`, `github.com/RoyalNoob/quest-map/internal/board.Project`, `newFixture`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `builds` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
-- **Why does `Service` connect `Service` to `Project`, `github.com/RoyalNoob/quest-map/internal/board.Actor`, `time.Time`, `server.go`, `Board`, `.DocsShow`, `.Projects`, `Open`, `Service`, `.project`, `Server`, `workdirs`, `.Show`, `github.com/RoyalNoob/quest-map/internal/board.Project`, `newFixture`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `mcpAgent`, `Open`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `main.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.0988235294117647 - nodes in this community are weakly interconnected._

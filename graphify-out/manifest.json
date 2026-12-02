@@ -1,14 +1,14 @@
 {
   ".github/workflows/ci.yml": {
-    "mtime": 1795167702.4448702,
-    "seen": 1795177671.5679495,
-    "ast_hash": "da1b1a6ce68329f9b612a9c20cb0eef5",
+    "mtime": 1796216010.227536,
+    "seen": 1796217453.4865894,
+    "ast_hash": "c532754c7f5ca534bad320a14b26c804",
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1795429241.841766,
-    "seen": 1795429319.0511308,
-    "ast_hash": "dda92cb2e25421cf344926bc39bdbb12",
+    "mtime": 1796216010.229535,
+    "seen": 1796217453.4865894,
+    "ast_hash": "48d761121fea6ebab8a015f1ca3efba6",
     "semantic_hash": ""
   },
   ".goreleaser.yaml": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "web/app.js": {
-    "mtime": 1796214800.1527119,
-    "seen": 1796214852.1669989,
-    "ast_hash": "a36e3ff3fc2f11f22056fade35b4cf9f",
+    "mtime": 1796217350.3391721,
+    "seen": 1796217453.4871001,
+    "ast_hash": "98525ed79393ba3da90b0f60b987a4fd",
     "semantic_hash": ""
   },
   "web/embed.go": {

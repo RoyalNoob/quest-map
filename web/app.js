@@ -1595,16 +1595,16 @@ const fieldMap = {
 
 async function openTask(id) {
   if (state.dirty && state.open && state.open.id !== id && !confirm(t("drawer.discard", { id: state.open.id }))) return;
-  let t;
-  try { t = await api("GET", "/api/tasks/" + encodeURIComponent(id)); }
+  let task;
+  try { task = await api("GET", "/api/tasks/" + encodeURIComponent(id)); }
   catch (e) { toast(e.message, true); return; }
-  state.open = t;
+  state.open = task;
   state.dirty = false;
   history.replaceState(null, "", "#" + id);
-  fillDrawer(t);
-  loadLocks(t);
-  loadTaskKB(t.id);
-  loadTaskDocs(t.id);
+  fillDrawer(task);
+  loadLocks(task);
+  loadTaskKB(task.id);
+  loadTaskDocs(task.id);
   $("drawer").hidden = false;
   setDrawerCollapsed(false); // opening a card means working on it
   document.querySelectorAll(".item.open").forEach((c) => c.classList.remove("open"));
@@ -1614,20 +1614,20 @@ async function openTask(id) {
 
 // loadLocks shows the files a task names and who holds a lock on them (spec §5). It is asked after the drawer
 // opens, so a slow lock server (up to 3 s) never holds the drawer up; the server caches answers for 60 s.
-async function loadLocks(t) {
+async function loadLocks(task) {
   const box = $("d-locks");
   // The box keeps its rows while the new answer comes (a live refresh of the same task does not flicker);
   // another task's rows go at once.
-  if (box.dataset.task !== t.id) { box.hidden = true; box.replaceChildren(); }
+  if (box.dataset.task !== task.id) { box.hidden = true; box.replaceChildren(); }
   let r;
-  try { r = await api("GET", "/api/tasks/" + encodeURIComponent(t.id) + "/locks"); }
+  try { r = await api("GET", "/api/tasks/" + encodeURIComponent(task.id) + "/locks"); }
   catch (e) { return; }
-  if (!state.open || state.open.id !== t.id) return; // another task was opened meanwhile
-  box.dataset.task = t.id;
+  if (!state.open || state.open.id !== task.id) return; // another task was opened meanwhile
+  box.dataset.task = task.id;
   box.replaceChildren();
   box.hidden = true;
   if (!r.files.length) {
-    if (!r.workdir && (t.asset || /`[^`\s]+`/.test(t.body || ""))) {
+    if (!r.workdir && (task.asset || /`[^`\s]+`/.test(task.body || ""))) {
       box.append(el("div", { class: "muted" }, t("locks.no_workdir")));
       box.hidden = false;
     }

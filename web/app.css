@@ -144,7 +144,7 @@ td input.cell-edit { min-width: 110px; }
 .board-bar .layout-toggle button { height: 100%; padding-top: 0; padding-bottom: 0; }
 input.days { width: 70px; }
 .project-settings { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
-.small-note { font-size: 12px; margin: 12px 0 0; word-break: break-all; }
+.small-note { font-size: 12px; margin: 12px 0 0; overflow-wrap: anywhere; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .filter { flex: 1; min-width: 220px; position: relative; }
 .filter input { width: 100%; }
@@ -462,7 +462,7 @@ svg.graph { display: block; width: 100%; height: 520px; cursor: grab; touch-acti
 .guide-row-foot .grow { flex: 1; }
 .guide-buttons { display: flex; gap: 8px; margin-top: 8px; }
 .settings-plugins { display: flex; flex-direction: column; gap: 6px; }
-.plugin-row { display: flex; gap: 8px; align-items: flex-start; }
+dialog .plugin-row { display: flex; flex-direction: row; gap: 8px; align-items: flex-start; }
 
 /* Fields a suite's [show] rules leave out for this task (spec §4.1); "More fields" brings them back. */
 .rule-hidden { display: none !important; }
