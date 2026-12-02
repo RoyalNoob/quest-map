@@ -139,6 +139,8 @@
  "drawer.unreadable": "無法讀取這個檔案:{error}",
  "drawer.unsaved": "有尚未儲存的變更",
  "drawer.url_placeholder": "PR 或 Lore 修訂版本",
+ "dur.d": "{d} 天",
+ "dur.dh": "{d} 天 {h} 小時",
  "dur.h": "{h} 小時",
  "dur.hm": "{h} 小時 {m} 分",
  "dur.lt1m": "不到 1 分",
@@ -282,7 +284,7 @@
  "kb.checked": "{by} 於 {when} 以 {rev} 確認",
  "kb.created": "已建立 {title}",
  "kb.edit": "編輯",
- "kb.empty": "還沒有頁面。代理在探索後找到答案時會用 kb_write 新增,你也可以在這裡撰寫。",
+ "kb.empty": "還沒有頁面。代理探索程式碼後會把答案存在這裡,你也可以用「新頁面」撰寫。",
  "kb.f_body": "答案(Markdown)",
  "kb.f_question": "回答的問題",
  "kb.f_sources": "來源 – 每行一個:儲存庫路徑,或 task:RPG-12",
@@ -613,7 +615,7 @@
  "warn.parse_id": "無法讀取 {path}({id}):{error}",
  "warn.plugin": "外掛 {plugin}:{error}",
  "warn.renumbered": "{project} 中的編號 {old} 重複:其中一份已重新編號為 {id}。",
- "warn.stale": "停滯的認領:{id} – 超過認領時限未寫入;如果代理已離開,請釋出它。",
+ "warn.stale": "停滯的認領:{id} {title} – {who} 超過認領時限未寫入;如果代理已離開,請釋出它。",
  "warn.sync": "看板同步:{message}",
  "warn.title": "看板問題"
 }

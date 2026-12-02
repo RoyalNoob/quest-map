@@ -140,6 +140,8 @@
  "drawer.unreadable": "This file cannot be read: {error}",
  "drawer.unsaved": "Unsaved changes",
  "drawer.url_placeholder": "PR or Lore revision",
+ "dur.d": "{d}d",
+ "dur.dh": "{d}d {h}h",
  "dur.h": "{h}h",
  "dur.hm": "{h}h{m}m",
  "dur.lt1m": "<1m",
@@ -287,7 +289,7 @@
  "kb.checked": "Checked {when} by {by} at {rev}",
  "kb.created": "Created {title}",
  "kb.edit": "Edit",
- "kb.empty": "No pages yet. Agents add them with kb_write after an answer that took exploring – or write one here.",
+ "kb.empty": "No pages yet. Agents save answers here after exploring the code – or write one with New page.",
  "kb.f_body": "Answer (Markdown)",
  "kb.f_question": "Question it answers",
  "kb.f_sources": "Sources – one per line: a repo path, or task:RPG-12",
@@ -623,7 +625,7 @@
  "warn.parse_id": "Cannot read {path} ({id}): {error}",
  "warn.plugin": "Plugin {plugin}: {error}",
  "warn.renumbered": "Duplicate id {old} in {project}: one copy was renumbered to {id}.",
- "warn.stale": "Stale claim: {id} – no write for longer than the claim time; release it if the agent is gone.",
+ "warn.stale": "Stale claim: {id} {title} – {who} has not written for longer than the claim time; release it if the agent is gone.",
  "warn.sync": "Board sync: {message}",
  "warn.title": "Board problems"
 }

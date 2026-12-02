@@ -129,8 +129,10 @@ td input.cell-edit { min-width: 110px; }
 .lane-row td { background: var(--bg); padding: 2px 4px; }
 .lane-row .lane-title { margin: 0; }
 .v-summary { font-size: 12px; color: var(--muted); margin: 10px 0; white-space: pre-wrap; }
-.settings-group { margin-top: 12px; }
-.settings-title { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+/* Section titles read as headings, not as field labels (QM-77). */
+.settings-group { margin-top: 18px; }
+.settings-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.settings-group .small-note { margin-bottom: 10px; }
 .settings-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .settings-group label.inline { flex-direction: row; color: var(--text); }
 .settings-checks label { flex-direction: row; align-items: center; gap: 4px; font-size: 13px; color: var(--text); text-transform: capitalize; }
@@ -298,6 +300,7 @@ dialog.suite-dialog { width: min(820px, 94vw); }
 .se-base { max-height: 40vh; overflow: auto; font-size: 12px; margin: 6px 0 0; padding: 8px; background: var(--bg); border-radius: 6px; }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 table.keys td { padding: 3px 10px 3px 0; }
+table.keys td:first-child { white-space: nowrap; } /* "b m r i k" stays on one line (QM-76) */
 kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; background: var(--bg); }
 .warn-item { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; word-break: break-word; }
 .warn-item a { color: var(--accent); cursor: pointer; }
@@ -432,13 +435,11 @@ svg.graph { display: block; width: 100%; height: 520px; cursor: grab; touch-acti
     box-shadow: -4px 0 16px rgba(0,0,0,.12); z-index: 10; }
   .drawer.collapsed { width: 40px; }
   .drawer-resize { display: none; }
-  /* View tabs scroll instead of clipping; the board bar keeps to one row (the selects keep their aria-labels). */
-  .top-row { flex-wrap: nowrap; }
+  /* The top row wraps rather than clipping the view tabs (QM-74): every view stays visible. */
+  .top-row { flex-wrap: wrap; }
   .top-row > * { flex: none; }
-  .tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  .tabs button { flex: none; }
+  .tabs button { flex: none; padding: 3px 7px; }
   .top-row > .filter { flex: 1 1 120px; min-width: 120px; }
-  .board-bar .group > span { display: none; }
 }
 @media (max-width: 900px) {
   /* The sidebar shows as its icon rail, whatever was chosen for wide windows. */
@@ -456,7 +457,8 @@ svg.graph { display: block; width: 100%; height: 520px; cursor: grab; touch-acti
   .live { display: none; }
   .top-row { flex-wrap: wrap; }
   .top-row > .filter { order: 10; flex-basis: 100%; }
-  .top-row > .tabs { flex-basis: 100%; gap: 0; } /* a row of their own, so the built-in views all show */
+  .top-row > .tabs { flex-basis: 100%; gap: 0; overflow-x: auto; scrollbar-width: none; } /* a row of their own; long translations scroll */
+  .board-bar .group > span { display: none; } /* the selects keep their aria-labels */
 }
 
 /* UI plugins (§8.5) */

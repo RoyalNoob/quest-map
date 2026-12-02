@@ -139,6 +139,8 @@
  "drawer.unreadable": "このファイルを読み込めません: {error}",
  "drawer.unsaved": "未保存の変更があります",
  "drawer.url_placeholder": "PR または Lore のリビジョン",
+ "dur.d": "{d}日",
+ "dur.dh": "{d}日{h}時間",
  "dur.h": "{h}時間",
  "dur.hm": "{h}時間{m}分",
  "dur.lt1m": "1分未満",
@@ -282,7 +284,7 @@
  "kb.checked": "{when} に {by} が {rev} で確認",
  "kb.created": "{title} を作成しました",
  "kb.edit": "編集",
- "kb.empty": "まだページがありません。エージェントは調べて見つけた答えを kb_write で追加します。ここで書くこともできます。",
+ "kb.empty": "まだページがありません。エージェントはコードを調べて見つけた答えをここに保存します。「新しいページ」から書くこともできます。",
  "kb.f_body": "答え(Markdown)",
  "kb.f_question": "答える問い",
  "kb.f_sources": "ソース – 1 行に 1 つ: リポジトリのパス、または task:RPG-12",
@@ -613,7 +615,7 @@
  "warn.parse_id": "{path}({id})を読み込めません: {error}",
  "warn.plugin": "プラグイン {plugin}: {error}",
  "warn.renumbered": "{project} で ID {old} が重複していました。片方を {id} に振り直しました。",
- "warn.stale": "停滞した着手: {id} – 着手の有効時間を超えて書き込みがありません。エージェントがいなくなった場合は解除してください。",
+ "warn.stale": "停滞した着手: {id} {title} – {who} が着手の有効時間を超えて書き込んでいません。エージェントがいなくなった場合は解除してください。",
  "warn.sync": "ボード同期:{message}",
  "warn.title": "ボードの問題"
 }

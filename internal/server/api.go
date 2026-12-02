@@ -238,6 +238,11 @@ func (s *Server) apiWarnings(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	type staleJSON struct {
+		ID      string `json:"id"`
+		Title   string `json:"title"`
+		ClaimBy string `json:"claim_by"`
+	}
 	type parseJSON struct {
 		Path string `json:"path"`
 		ID   string `json:"id,omitempty"`
@@ -246,12 +251,13 @@ func (s *Server) apiWarnings(r *http.Request) (any, error) {
 	out := struct {
 		Parse      []parseJSON        `json:"parse"`
 		Stale      []string           `json:"stale"`
+		StaleTasks []staleJSON        `json:"stale_tasks"` // the same tasks with title and claim holder, for the Problems dialog
 		Renumbered []index.Renumbered `json:"renumbered"`
 		Suites     string             `json:"suites,omitempty"` // a suites/ file that does not load (§4.1)
 		I18n       []i18nProblem      `json:"i18n"`             // board language files with problems (§4.4)
 		Plugins    []plugins.Problem  `json:"plugins"`          // plugins that did not load (§8.5)
 		Sync       string             `json:"sync,omitempty"`   // the last board sync ended in conflict or error (§3.5)
-	}{Parse: []parseJSON{}, Stale: []string{}, Renumbered: s.Index.Renumbered(), I18n: s.i18nProblems()}
+	}{Parse: []parseJSON{}, Stale: []string{}, StaleTasks: []staleJSON{}, Renumbered: s.Index.Renumbered(), I18n: s.i18nProblems()}
 	if _, out.Plugins = s.loadPlugins(); out.Plugins == nil {
 		out.Plugins = []plugins.Problem{}
 	}
@@ -270,6 +276,7 @@ func (s *Server) apiWarnings(r *http.Request) (any, error) {
 	}
 	for _, r := range rows {
 		out.Stale = append(out.Stale, r.ID)
+		out.StaleTasks = append(out.StaleTasks, staleJSON{ID: r.ID, Title: r.Title, ClaimBy: r.ClaimBy})
 	}
 	if out.Renumbered == nil {
 		out.Renumbered = []index.Renumbered{}

@@ -214,7 +214,9 @@ function fmtDuration(sec) {
   if (!sec) return "";
   const neg = sec < 0; sec = Math.abs(sec);
   const m = Math.round(sec / 60);
-  const s = m === 0 ? t("dur.lt1m") : m < 60 ? t("dur.m", { m }) : m % 60 ? t("dur.hm", { h: Math.floor(m / 60), m: m % 60 }) : t("dur.h", { h: m / 60 });
+  const h = Math.round(m / 60); // a day or more reads in days and hours (QM-75)
+  const s = m === 0 ? t("dur.lt1m") : m < 60 ? t("dur.m", { m }) : h >= 24 ? (h % 24 ? t("dur.dh", { d: Math.floor(h / 24), h: h % 24 }) : t("dur.d", { d: h / 24 }))
+    : m % 60 ? t("dur.hm", { h: Math.floor(m / 60), m: m % 60 }) : t("dur.h", { h: m / 60 });
   return (neg ? "-" : "") + s;
 }
 
@@ -735,8 +737,10 @@ async function loadWarnings() {
   const list = $("warn-list");
   list.replaceChildren();
   for (const p of w.parse) list.append(el("div", { class: "warn-item" }, t(p.id ? "warn.parse_id" : "warn.parse", { path: p.path, id: p.id, error: p.error })));
-  for (const id of w.stale) list.append(el("div", { class: "warn-item" }, ...withLink(t("warn.stale", { id: "\u0000" }), warnLink(id)), " ",
-    el("button", { class: "small", onclick: () => releaseStale(id) }, t("drawer.release"))));
+  // Title and claim holder let the reader decide without opening each task (QM-76).
+  for (const x of w.stale_tasks || w.stale.map((id) => ({ id }))) list.append(el("div", { class: "warn-item" },
+    ...withLink(t("warn.stale", { id: "\u0000", title: x.title || "", who: x.claim_by || "?" }), warnLink(x.id)), " ",
+    el("button", { class: "small", onclick: () => releaseStale(x.id) }, t("drawer.release"))));
   for (const r of w.renumbered) list.append(el("div", { class: "warn-item" }, ...withLink(t("warn.renumbered", { old: r.OldID, project: r.Project, id: "\u0000" }), warnLink(r.NewID))));
   for (const x of w.i18n || []) list.append(el("div", { class: "warn-item" }, t("warn.i18n", { file: x.file, error: x.error })));
   for (const x of w.plugins || []) list.append(el("div", { class: "warn-item" }, t("warn.plugin", { plugin: x.plugin, error: x.error })));
@@ -2717,12 +2721,15 @@ async function renderKnowledge() {
   $("kb-tab-docs").classList.toggle("on", kb.tab === "docs");
   $("kb-retired").parentElement.hidden = $("kb-new").hidden = kb.tab === "docs";
   $("kb-q").placeholder = t(kb.tab === "docs" ? "docs.search_placeholder" : "kb.search_placeholder");
+  $("kb-q").hidden = $("kb-page").hidden = false;
   if (kb.tab === "docs") return renderDocs();
   if (!state.project || kb.editing) return;
   const terms = [$("kb-q").value.trim(), $("kb-retired").checked ? "retired:yes" : ""].filter(Boolean).join(" ");
   const [res, guides] = await Promise.all([api("GET", "/api/kb?" + new URLSearchParams({ project: state.project, q: terms })),
     terms ? [] : api("GET", "/api/guides/" + encodeURIComponent(state.project)).catch(() => [])]);
   const list = $("kb-list");
+  // No pages at all: the list's empty state says it all, so the reading pane steps aside (QM-76).
+  $("kb-page").hidden = !res.length && !terms && !guides.length;
   if (!res.length) {
     list.replaceChildren(el("div", { class: "empty" }, t(terms ? "kb.none_found" : "kb.empty")));
   } else {
@@ -2925,6 +2932,7 @@ async function renderDocs() {
     // One message, in the reading pane: how to set the folder up when none is named, else what went wrong.
     const p = projectNow();
     list.replaceChildren();
+    $("kb-q").hidden = !(p && p.docs); // nothing to search until a docs folder is named (QM-76)
     $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, p && p.docs ? e.message : t("docs.setup"), " ",
       el("button", { onclick: () => { openSettings(); $(p && p.docs ? "s-workdir" : "s-docs").focus(); } }, t("docs.open_settings"))));
     return;
@@ -3248,7 +3256,7 @@ async function renderInsights() {
       el("tr", {}, el("th", {}, ""), el("th", {}, t(g.agent.multi_model ? "ins.agent_multi" : "ins.agent", { n: g.agent.tasks, multi: g.agent.multi_model })),
         el("th", {}, t("ins.person", { n: g.person.tasks }))),
       INSIGHT_ROWS.map(([key, fn]) => el("tr", {}, el("td", { title: t("ins." + key + "_help") }, t("ins." + key)), insightCell(g.agent, fn), insightCell(g.person, fn))))));
-  const notes = [el("div", {}, t("ins.overhead", { cost: usd(rep.overhead_usd) }))];
+  const notes = [el("div", {}, t("ins.overhead", { cost: insNoPrice && !rep.overhead_usd ? "–" : usd(rep.overhead_usd) }))];
   if (rep.unpriced && rep.unpriced.length) notes.push(el("div", { class: "warn-text" }, t("ins.unpriced", { models: rep.unpriced.map((m) => ({ "(total only)": t("ins.total_only"), "(no model)": t("ins.no_model") })[m] || m).join(", ") })));
   notes.push(el("div", { class: "muted" }, t("ins.note")));
   box.replaceChildren(...[insightQueue(rep.queue), ...tables, el("div", { class: "ins-notes" }, notes)].filter(Boolean)); // no queue: null, not the text "null"
