@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "web/app.js": {
-    "mtime": 1796218275.3857946,
-    "seen": 1796218288.275189,
-    "ast_hash": "17f4a9f1a651ae986738bd4332429518",
+    "mtime": 1796218438.5597,
+    "seen": 1796218455.9945118,
+    "ast_hash": "eb5e7fd7a027c1b457149c65d120e549",
     "semantic_hash": ""
   },
   "web/embed.go": {

@@ -2904,7 +2904,7 @@ async function renderDocs() {
     const p = projectNow();
     list.replaceChildren();
     $("kb-page").replaceChildren(el("div", { class: "muted kb-hint" }, p && p.docs ? e.message : t("docs.setup"), " ",
-      el("button", { onclick: () => { openSettings(); $("s-docs").focus(); } }, t("docs.open_settings"))));
+      el("button", { onclick: () => { openSettings(); $(p && p.docs ? "s-workdir" : "s-docs").focus(); } }, t("docs.open_settings"))));
     return;
   }
   const docs = res.docs || [];
@@ -3237,7 +3237,7 @@ function insightQueue(days) {
   if (!days || !days.length) return null;
   const max = Math.max(1, ...days.map((d) => d.depth));
   return el("section", { class: "ins-queue" },
-    el("h3", {}, t("ins.queue"), el("span", { class: "muted" }, " · " + t("ins.queue_peak", { n: max }))),
+    el("h3", {}, t("ins.queue"), el("span", { class: "muted q-peak" }, " · " + t("ins.queue_peak", { n: max }))),
     el("div", { class: "qbars" }, days.map((d) => {
       const bar = el("span", { class: "qbar", title: t("ins.queue_day", { day: fmtDate(d.day + "T12:00:00"), depth: d.depth, review: d.to_review, done: d.to_done }) });
       bar.style.height = Math.max(2, (d.depth / max) * 100) + "%"; // CSSOM, allowed by the page's CSP
