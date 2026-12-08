@@ -807,6 +807,8 @@ Each reply also carries the same data as MCP `structuredContent` for clients tha
 | `task_move` | Move a task to another project (new id; `moved_from` set). Open, not-done tasks in any project whose `blocked_by` names the old id are rewritten to the new id, with a log line. |
 | `pipeline_advance` | Move an item task (game dev: asset) to its next pipeline step. |
 | `release_record` | id, target, revision, notes (game dev: a build and its platform). |
+| `milestone_list` | Defined milestones with date, open/total task counts and overdue flag, plus recorded releases (newest first). |
+| `milestone_set` | Add or update a milestone by name (any case) with an optional date, or remove it (`remove: true`); tasks keep their `milestone` value. |
 | `feedback_report` | Feedback → backlog task with the suite's intake defaults (game dev: playtest note → QA task). |
 | `insights` | Read-only: the §8.4 metrics for the project (or one task), optionally grouped by model/client/discipline. |
 | `kb_find` / `kb_show` / `kb_write` | Knowledge base (§4.5, M9): look up answers with their freshness; write or re-check a page. |

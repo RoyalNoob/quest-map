@@ -166,6 +166,8 @@ func (s *Service) MCPServer(version string) *mcp.Server {
 	add(srv, s, "task_move", "Move a task to another project; it gets a new id there.", s.Move)
 	add(srv, s, "pipeline_advance", "Move an item task (game dev: an asset) to the next step of its pipeline, or to a named step; logged on the task.", s.Advance)
 	add(srv, s, "release_record", "Record a release (game dev: a build) with its target (platform), revision and notes, so tasks can say found_in / fixed_in.", s.RecordRelease)
+	add(srv, s, "milestone_list", "List the project's milestones (date, open and total tasks, overdue) and its recorded releases (game dev: builds), newest first.", s.MilestoneList)
+	add(srv, s, "milestone_set", "Add or update a milestone (name, optional date YYYY-MM-DD), or remove one with remove: true. Tasks point to milestones by name.", s.MilestoneSet)
 	add(srv, s, "kb_find", "Search the knowledge base – answers earlier agents found – before exploring the code. Free words plus tag:, source:, stale:yes|no terms; scope board for every project. Each page says whether it is fresh for your working copy.", s.KBFind)
 	add(srv, s, "kb_show", "Read a knowledge base page: its answer, sources, and whether it is fresh, stale (with the changed files) or unknown.", s.KBShow)
 	add(srv, s, "kb_write", "Create or update a knowledge base page after an answer that took real exploring; sources are the repo files and tasks you checked. recheck: true marks a stale page as still holding; retired hides one.", s.KBWrite)

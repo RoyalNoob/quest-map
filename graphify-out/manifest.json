@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "GAMEDEV_BOARD_SPEC.md": {
-    "mtime": 1796214800.024644,
-    "seen": 1796214852.1669989,
-    "ast_hash": "66ee76bc89ecd030652bd929d465727d",
+    "mtime": 1796737930.2902856,
+    "seen": 1796737938.261898,
+    "ast_hash": "9138a45234ac48e5f94cca6a5874afa8",
     "semantic_hash": ""
   },
   "README.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "internal/mcpserver/tools.go": {
-    "mtime": 1796208735.5910327,
-    "seen": 1796208780.8782218,
-    "ast_hash": "7fbc207dc4469052d8bd7f3b97165240",
+    "mtime": 1796737829.766384,
+    "seen": 1796737938.261898,
+    "ast_hash": "91f2c783b327bc0acd977219d6055821",
     "semantic_hash": ""
   },
   "internal/mcpserver/usage.go": {
@@ -1041,6 +1041,18 @@
     "mtime": 1796215551.489491,
     "seen": 1796215749.950139,
     "ast_hash": "7bdceb9eeadd397d983c1fe88a4008ac",
+    "semantic_hash": ""
+  },
+  "internal/mcpserver/milestones.go": {
+    "mtime": 1796737829.7013826,
+    "seen": 1796737938.261898,
+    "ast_hash": "4a8ed261a0d9068fea1c46dc37a53d33",
+    "semantic_hash": ""
+  },
+  "internal/mcpserver/milestones_test.go": {
+    "mtime": 1796737879.2069607,
+    "seen": 1796737938.261898,
+    "ast_hash": "caec22087a33dbee21760641f6ae1abe",
     "semantic_hash": ""
   }
 }
