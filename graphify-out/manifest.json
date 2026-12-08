@@ -1056,15 +1056,15 @@
     "semantic_hash": ""
   },
   "internal/mcpserver/admin.go": {
-    "mtime": 1796743403.994953,
-    "seen": 1796743478.7775674,
-    "ast_hash": "82ea3273908f37d9e364906c8cd651ba",
+    "mtime": 1796743745.3750577,
+    "seen": 1796743789.3090675,
+    "ast_hash": "d61814804297998c8aba05bc7ccb1b6f",
     "semantic_hash": ""
   },
   "internal/mcpserver/admin_test.go": {
-    "mtime": 1796743423.7146459,
-    "seen": 1796743478.7775674,
-    "ast_hash": "bd8e0ebca8e6309a0cb69fb85ae2364f",
+    "mtime": 1796743745.3750577,
+    "seen": 1796743789.3090675,
+    "ast_hash": "71f9fa05e0951b30948f307abc24a166",
     "semantic_hash": ""
   }
 }

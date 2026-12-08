@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/RoyalNoob/quest-map/internal/board"
+	"github.com/RoyalNoob/quest-map/internal/filter"
 	"github.com/RoyalNoob/quest-map/internal/index"
 )
 
@@ -28,9 +29,13 @@ func (s *Service) ProjectRename(c Caller, in ProjectRenameIn) (string, ProjectOu
 		return "", ProjectOut{}, err
 	}
 	s.ix.Notify(index.Change{Kind: "project", Project: p.Slug()})
+	rows, err := s.ix.Find(filter.Query{Terms: []filter.Term{{Neg: true, Key: "status", Value: "done"}}}, index.FindOptions{Project: p.Slug()})
+	if err != nil {
+		return "", ProjectOut{}, err
+	}
 	cfg := p.Config()
 	return fmt.Sprintf("Renamed %s (%s) from %q to %q.", p.Slug(), p.Key(), old, cfg.Name),
-		ProjectOut{Slug: p.Slug(), Key: p.Key(), Name: cfg.Name, Repos: cfg.Repos}, nil
+		ProjectOut{Slug: p.Slug(), Key: p.Key(), Name: cfg.Name, Repos: cfg.Repos, Open: len(rows)}, nil
 }
 
 // ---- task_attach ----

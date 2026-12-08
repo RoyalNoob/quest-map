@@ -12,9 +12,11 @@ import (
 
 func TestProjectRename(t *testing.T) {
 	f := newFixture(t)
+	f.task(&board.Task{Title: "Open one"})
+	f.rebuild()
 	a := agentCaller("aaaaaa")
 	text, out := must[ProjectOut](t)(f.svc.ProjectRename(a, ProjectRenameIn{Project: "rpg", Name: " Dragon Quest Map "}))
-	if out.Name != "Dragon Quest Map" || out.Key != "RPG" || f.p.Config().Name != "Dragon Quest Map" || !strings.Contains(text, `to "Dragon Quest Map"`) {
+	if out.Name != "Dragon Quest Map" || out.Open != 1 || out.Key != "RPG" || f.p.Config().Name != "Dragon Quest Map" || !strings.Contains(text, `to "Dragon Quest Map"`) {
 		t.Errorf("rename = %q %+v", text, out)
 	}
 	if _, _, err := f.svc.ProjectRename(a, ProjectRenameIn{Project: "rpg", Name: "two\nlines"}); err == nil {
