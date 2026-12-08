@@ -153,6 +153,7 @@ func (s *Service) MCPServer(version string) *mcp.Server {
 	add(srv, s, "project_list", "List projects with open task counts; marks the project linked to your working folder.",
 		func(c Caller, _ NoArgs) (string, ProjectsOut, error) { return s.ProjectList(c) })
 	add(srv, s, "project_create", "Create a project (key like RPG), optionally linked to a git repository.", s.ProjectCreate)
+	add(srv, s, "project_rename", "Change a project's display name; its key, folder and task ids stay the same.", s.ProjectRename)
 	add(srv, s, "repo_link", "Link a git remote (any URL form) to a project, so tools pick that project in its working folders.", s.RepoLink)
 	add(srv, s, "repo_unlink", "Remove a git remote's link to its project.", s.RepoUnlink)
 	add(srv, s, "task_find", "List tasks matching a filter (default: open tasks of your folder's project). Filter terms: status:, doer:, assignee:, discipline:, milestone:, label:, priority:, asset:, model:, blocked:yes|no, stale:yes|no, spent:yes|no, found:latest, free words; '-' negates.", s.Find)
@@ -161,6 +162,7 @@ func (s *Service) MCPServer(version string) *mcp.Server {
 	add(srv, s, "task_new", "Create a task.", s.New)
 	add(srv, s, "task_edit", "Change task fields; status changes are logged. Moving out of doing clears your claim. Pass model/spent_tokens/spent_time to report usage.", s.Edit)
 	add(srv, s, "task_note", "Add a line to a task's log: progress, findings, decisions. Pass model/spent_tokens/spent_time to report usage (recommended).", s.Note)
+	add(srv, s, "task_attach", "Attach a file (log, screenshot, capture; base64, up to 10 MB) to a task; a link to it is added to the task log. Allowed wherever a note is.", s.Attach)
 	add(srv, s, "task_release", "Give a claimed task back: claim cleared, status todo, with a note. Other sessions' claims can only be released when stale.", s.Release)
 	add(srv, s, "task_archive", "Move a done task to the archive.", s.Archive)
 	add(srv, s, "task_move", "Move a task to another project; it gets a new id there.", s.Move)

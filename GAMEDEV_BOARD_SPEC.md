@@ -795,6 +795,7 @@ Each reply also carries the same data as MCP `structuredContent` for clients tha
 |---|---|
 | `project_list` | Projects with open counts; marks the one for the current folder. |
 | `project_create` | key, name, optional repo remote. |
+| `project_rename` | New display name; key, folder and task ids stay the same. |
 | `repo_link` / `repo_unlink` | Map a git or Lore remote to a project (`remote` defaults to the caller's working folder's remote). |
 | `task_find` | Filter string (§7); default: open tasks of the current project. |
 | `task_show` | Full task: front matter, body, log, spent totals, parse warnings, lock state. |
@@ -802,6 +803,7 @@ Each reply also carries the same data as MCP `structuredContent` for clients tha
 | `task_new` | title, body, discipline, milestone, priority, doer, labels, asset/pipeline. `doer` is required (or set by the template): the board default is not used, since an agent that got `person` by default could then only add notes. |
 | `task_edit` | Any front-matter field; status changes are logged automatically. |
 | `task_note` | Append to the task log. |
+| `task_attach` | Save a file (base64, up to 10 MB) under `attachments/<id>/` and log a link to it; allowed wherever a note is (person tasks too), refused on `done` tasks. |
 | `task_release` | Clear the claim and set the task back to `todo`, with a note. |
 | `task_archive` | Move a `done` task to `archive/`. |
 | `task_move` | Move a task to another project (new id; `moved_from` set). Open, not-done tasks in any project whose `blocked_by` names the old id are rewritten to the new id, with a log line. |
