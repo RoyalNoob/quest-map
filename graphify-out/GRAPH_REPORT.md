@@ -1,7 +1,7 @@
-# Graph Report - quest-map  (2026-12-08)
+# Graph Report - quest-map  (2026-12-09)
 
 ## Corpus Check
-- 173 files · ~202,589 words
+- 173 files · ~202,795 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 7, .css 4, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1325ec06`
+- Built from commit: `1c053064`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -119,22 +119,22 @@
 4. `Task` - 70 edges
 5. `Index` - 67 edges
 6. `el()` - 62 edges
-7. `Caller` - 54 edges
-8. `wire()` - 54 edges
+7. `wire()` - 54 edges
+8. `Caller` - 54 edges
 9. `api()` - 53 edges
 10. `newFixture()` - 50 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `2. Concepts` --references--> `agent`  [INFERRED]
-  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
-- `3.6 Activity: usage and status changes` --references--> `agent`  [INFERRED]
-  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
 - `4.2 Adapters` --references--> `lore`  [INFERRED]
   GAMEDEV_BOARD_SPEC.md → internal/adapter/locks.go
 - `4.3 The game-dev suite (`gamedev-unreal`)` --references--> `lore`  [INFERRED]
   GAMEDEV_BOARD_SPEC.md → internal/adapter/locks.go
-- `5. VCS detection` --references--> `repo_link()`  [INFERRED]
-  GAMEDEV_BOARD_SPEC.md → scripts/kanzo_export.py
+- `How work flows` --references--> `agent`  [INFERRED]
+  docs/guide.md → internal/mcpproxy/e2e_test.go
+- `2. Concepts` --references--> `agent`  [INFERRED]
+  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
+- `3.6 Activity: usage and status changes` --references--> `agent`  [INFERRED]
+  GAMEDEV_BOARD_SPEC.md → internal/mcpproxy/e2e_test.go
 
 ## Import Cycles
 - None detected.
@@ -462,16 +462,16 @@ Nodes (6): closeProjectMenu(), fillParts(), openDeleteProject(), openProjectMenu
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Server` connect `Server` to `server.go`, `Index`, `Info`, `Caller`, `boardsync.Syncer`, `net/http.Request`, `startWithProject`, `Project`, `Start`, `LoadSettings`, `.apiPutSuiteFile`, `connect`, `badRequest`, `.routes`, `Lock`, `time.Duration`, `hub`, `.handler`, `.kbRoutes`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **What connects `github.com/RoyalNoob/quest-map` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `quest-map – Spec & Plan` be split into smaller, more focused modules?**
   _Cohesion score 0.09420289855072464 - nodes in this community are weakly interconnected._
-- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `Start`, `mcpAgent`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `Service` connect `Caller` to `Lock`, `Project`, `.DocsShow`, `.IngestTranscript`, `server.go`, `board.Project`, `Server`, `docs/docs.go`, `workdirs`, `fixture`, `.check`, `.handler`, `Status`, `New`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Should `builds` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
-- **Why does `Service` connect `Caller` to `Lock`, `Project`, `.DocsShow`, `.IngestTranscript`, `server.go`, `board.Project`, `Server`, `docs/docs.go`, `workdirs`, `fixture`, `.check`, `.handler`, `Status`, `New`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `agent` connect `quest-map – Spec & Plan` to `server.go`, `Start`, `mcpAgent`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `main.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.06542443064182195 - nodes in this community are weakly interconnected._

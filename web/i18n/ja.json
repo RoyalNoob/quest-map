@@ -465,6 +465,7 @@
  "settings.columns": "折りたたんだ列",
  "settings.css": "独自のスタイル: {path}(このコンピューターのみ。編集後はページを再読み込みしてください)。",
  "settings.css_default": "設定フォルダー内の custom.css",
+ "settings.discard_guides": "設定を閉じて、保存していないガイドの変更を破棄しますか?",
  "settings.docs": "ドキュメントフォルダー",
  "settings.docs_cleared": "ドキュメントフォルダーを解除しました",
  "settings.docs_off": "空欄：ドキュメントタブには設定方法だけが表示されます。Docs のようにリポジトリ内のフォルダーを指定してください。",

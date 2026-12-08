@@ -474,6 +474,7 @@
  "settings.columns": "Collapsed columns",
  "settings.css": "Your own styles: {path} (this computer only; reload the page after editing).",
  "settings.css_default": "custom.css in your config folder",
+ "settings.discard_guides": "Close Settings and discard your unsaved guide changes?",
  "settings.docs": "Docs folder",
  "settings.docs_cleared": "Docs folder cleared",
  "settings.docs_off": "Empty: the Docs tab only explains how to set it up. Name a folder in the repository, like Docs.",

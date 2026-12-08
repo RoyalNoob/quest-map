@@ -465,6 +465,7 @@
  "settings.columns": "收合的欄",
  "settings.css": "你自己的樣式:{path}(僅限這台電腦;編輯後請重新載入頁面)。",
  "settings.css_default": "設定資料夾中的 custom.css",
+ "settings.discard_guides": "關閉設定並捨棄未儲存的指南變更?",
  "settings.docs": "文件資料夾",
  "settings.docs_cleared": "已清除文件資料夾",
  "settings.docs_off": "空白：文件分頁只會說明如何設定。請填入儲存庫內的資料夾，例如 Docs。",

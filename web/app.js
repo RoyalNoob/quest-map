@@ -2257,7 +2257,23 @@ function wire() {
     else if (state.mine) loadBoard();
   });
   $("mine").addEventListener("click", () => setMine(!state.mine));
-  $("s-keys").addEventListener("click", () => { $("settings-dialog").close(); $("help-dialog").showModal(); });
+  // Settings closes from its ✕, Esc or a click outside; unsaved guide edits ask first (they are the one thing that does not save itself).
+  const sd = $("settings-dialog");
+  const settingsMayClose = () => $("s-guides-save").disabled || confirm(t("settings.discard_guides"));
+  const closeSettings = () => { if (settingsMayClose()) sd.close(); };
+  $("s-close").addEventListener("click", closeSettings);
+  sd.addEventListener("cancel", (e) => { if (!settingsMayClose()) e.preventDefault(); });
+  $("s-keys").addEventListener("click", () => { if (settingsMayClose()) { sd.close(); $("help-dialog").showModal(); } });
+  // A click on the backdrop lands on the dialog element itself, outside its box. The press must start outside
+  // too, so dragging a text selection out of a field does not close the dialog.
+  const isOut = (d, e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  const onOutside = (d, fn) => {
+    let down = false;
+    d.addEventListener("pointerdown", (e) => { down = isOut(d, e); });
+    d.addEventListener("click", (e) => { if (down && isOut(d, e)) fn(); down = false; });
+  };
+  onOutside(sd, closeSettings);
+  for (const id of ["help-dialog", "warn-dialog"]) onOutside($(id), () => $(id).close());
   wireViews();
   let ft;
   $("filter").addEventListener("input", (e) => {

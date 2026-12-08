@@ -383,14 +383,19 @@
   </form>
 </dialog>
 
-<dialog id="settings-dialog">
-  <h2 data-i18n="settings.title">Settings</h2>
+<dialog id="settings-dialog" class="settings-dialog">
+  <div class="dialog-head">
+    <h2 data-i18n="settings.title">Settings</h2><span class="spacer"></span>
+    <button type="button" id="s-keys" class="small" data-i18n="help.button_label">Keyboard shortcuts</button>
+    <button type="button" id="s-close" class="icon" data-i18n-title="common.close" data-i18n-aria-label="common.close" title="Close" aria-label="Close">✕</button>
+  </div>
   <p class="muted" data-i18n="settings.intro">Changes save as you make them, except guides (Save guides). Project settings are shared with everyone on the board; the rest stays in this browser or on this machine.</p>
   <div class="fields">
     <label><span data-i18n="settings.me">Your name</span><input id="s-me" list="assignees" spellcheck="false" autocomplete="off" data-i18n-title="settings.me_title" title="Used by My tasks: tasks with this assignee"></label>
     <label><span data-i18n="settings.lang">Language</span><select id="s-lang"></select></label>
     <label><span data-i18n="settings.theme">Theme</span><select id="s-theme"><option value="" data-i18n="settings.theme_system">System</option><option value="light" data-i18n="settings.theme_light">Light</option><option value="dark" data-i18n="settings.theme_dark">Dark</option></select></label>
   </div>
+  <div class="settings-cols"><div class="settings-col">
   <div class="settings-group project-settings">
     <div class="settings-title" id="s-project-title"></div>
     <label class="inline"><span data-i18n="settings.archive_before">Archive done tasks after</span>
@@ -405,6 +410,7 @@
     <div class="guide-buttons"><button id="s-guide-add" type="button" data-i18n="settings.guide_add">Add guide</button>
       <button id="s-guides-save" type="button" class="primary" data-i18n="settings.guides_save">Save guides</button></div>
   </div>
+  </div><div class="settings-col">
   <div class="settings-group">
     <div class="settings-title" data-i18n="settings.machine">This project on this machine</div>
     <label><span data-i18n="settings.workdir">Working folder</span><input id="s-workdir" spellcheck="false" autocomplete="off" placeholder="D:\Projects\MyGame"
@@ -430,7 +436,7 @@
     <p class="muted small-note" data-i18n="settings.plugins_trust">A plugin can read the board, and could send what it reads to another site. Turn on only plugins you trust.</p>
   </div>
   <p class="muted small-note" id="s-css-note"></p>
-  <form method="dialog"><div class="dialog-buttons"><button type="button" id="s-keys" data-i18n="help.button_label">Keyboard shortcuts</button><span class="spacer"></span><button data-i18n="common.close">Close</button></div></form>
+  </div></div>
 </dialog>
 
 <dialog id="suite-dialog" class="suite-dialog">
