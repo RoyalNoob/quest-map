@@ -296,9 +296,12 @@ func TestBlockedByIsCheckedAndFollowsMoves(t *testing.T) {
 		err  func() error
 		want string
 	}{
-		"new missing": {func() error { _, _, err := f.svc.New(a, NewIn{Title: "x", BlockedBy: []string{"RPG-99"}}); return err }, "no task RPG-99"},
-		"edit self":   {func() error { _, _, err := f.svc.Edit(a, EditIn{ID: one, BlockedBy: &[]string{one}}); return err }, "blocked by itself"},
-		"edit cycle":  {func() error { _, _, err := f.svc.Edit(a, EditIn{ID: one, BlockedBy: &[]string{two}}); return err }, "RPG-1 → RPG-2 → RPG-1"},
+		"new missing": {func() error {
+			_, _, err := f.svc.New(a, NewIn{Title: "x", Doer: "agent", BlockedBy: []string{"RPG-99"}})
+			return err
+		}, "no task RPG-99"},
+		"edit self":  {func() error { _, _, err := f.svc.Edit(a, EditIn{ID: one, BlockedBy: &[]string{one}}); return err }, "blocked by itself"},
+		"edit cycle": {func() error { _, _, err := f.svc.Edit(a, EditIn{ID: one, BlockedBy: &[]string{two}}); return err }, "RPG-1 → RPG-2 → RPG-1"},
 	} {
 		if err := c.err(); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: err = %v, want %q", name, err, c.want)

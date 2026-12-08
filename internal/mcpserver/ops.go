@@ -433,7 +433,7 @@ type NewIn struct {
 	Title      string            `json:"title"`
 	Body       string            `json:"body,omitempty" jsonschema:"Markdown description"`
 	Status     string            `json:"status,omitempty" jsonschema:"backlog or todo (default from board.toml)"`
-	Doer       string            `json:"doer,omitempty" jsonschema:"agent or person (default from board.toml)"`
+	Doer       string            `json:"doer" jsonschema:"required: agent (agents can work on it) or person (agents can only add notes to it afterwards)"`
 	Assignees  []string          `json:"assignees,omitempty" jsonschema:"people the task is assigned to (names)"`
 	Priority   string            `json:"priority,omitempty" jsonschema:"low, normal, high or urgent"`
 	Discipline string            `json:"discipline,omitempty" jsonschema:"e.g. code, blueprint, art, anim, audio, qa"`
@@ -496,6 +496,10 @@ func (s *Service) New(c Caller, in NewIn) (string, TaskReply, error) {
 	}
 	if err := s.applyTemplate(p, &in); err != nil {
 		return "", TaskReply{}, err
+	}
+	// No board default here: an agent that leaves doer out would get person and could then only add notes.
+	if !board.Doer(in.Doer).Valid() {
+		return "", TaskReply{}, errorf("doer is required: agent (you or another agent can work on it) or person (agents can only add notes to it after this)")
 	}
 	if err := s.checkFields(p, in.Fields); err != nil {
 		return "", TaskReply{}, err

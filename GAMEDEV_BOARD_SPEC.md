@@ -146,7 +146,7 @@ Rules:
   delete them, and quest-map only ever appends. Log times are `YYYY-MM-DD HH:MM` in the board's `timezone`
   (`board.toml`: an IANA name, `Local` or `UTC`; default `UTC`). Front-matter times stay RFC 3339 UTC.
 - A new task gets `[defaults]` from `board.toml` (`status`, `doer`, `priority`; built in: `todo`, `person`,
-  `normal`) for any of those fields its creator leaves empty.
+  `normal`) for any of those fields its creator leaves empty – except `doer` from MCP `task_new`, which is required (§8).
 - Usage is not stored in the task file (it would make every write a noisy diff). When a write carries
   usage, its log line gets a readable suffix `(+42k tok, +25m)`; the source of truth is `activity.jsonl`
   (§3.6), so editing or deleting log lines does not change totals.
@@ -799,7 +799,7 @@ Each reply also carries the same data as MCP `structuredContent` for clients tha
 | `task_find` | Filter string (§7); default: open tasks of the current project. |
 | `task_show` | Full task: front matter, body, log, spent totals, parse warnings, lock state. |
 | `task_claim` | Claim the best unblocked `todo` task with `doer: agent` (optional discipline/milestone filter), see below. |
-| `task_new` | title, body, discipline, milestone, priority, doer, labels, asset/pipeline. |
+| `task_new` | title, body, discipline, milestone, priority, doer, labels, asset/pipeline. `doer` is required (or set by the template): the board default is not used, since an agent that got `person` by default could then only add notes. |
 | `task_edit` | Any front-matter field; status changes are logged automatically. |
 | `task_note` | Append to the task log. |
 | `task_release` | Clear the claim and set the task back to `todo`, with a note. |
@@ -1398,7 +1398,7 @@ After v1:
 - **Localization:** UI text and suite labels are translated; data, keys, text written into files, agent
   replies and CLI output are not (§4.4). Language is chosen per browser. English and Japanese ship built in.
 - **Board settings (`board.toml`):** log-line `timezone` (default UTC) and `[defaults]` for new tasks' status,
-  doer and priority (default todo, person, normal) are configurable (§3.2).
+  doer and priority (default todo, person, normal) are configurable (§3.2); MCP `task_new` takes no default doer (§8).
 
 ## 13. Open questions
 

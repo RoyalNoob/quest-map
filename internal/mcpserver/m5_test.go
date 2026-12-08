@@ -45,18 +45,18 @@ func TestNewFromTemplate(t *testing.T) {
 	f.rebuild()
 	a := agentCaller("aaaaaa")
 	// Fields the call sets win; the template fills the rest and adds its labels.
-	_, out := must[TaskReply](t)(f.svc.New(a, NewIn{Title: "Bridge mesh", Template: "prop asset", Priority: "high", Labels: []string{"bridge"}}))
+	_, out := must[TaskReply](t)(f.svc.New(a, NewIn{Title: "Bridge mesh", Doer: "agent", Template: "prop asset", Priority: "high", Labels: []string{"bridge"}}))
 	tk, _ := f.p.Get(out.Task.ID)
 	if tk.Discipline != "art" || tk.Priority != "high" || tk.Pipeline == nil || tk.Pipeline.Name != "prop" ||
 		strings.Join(tk.Labels, ",") != "bridge,asset" || !strings.Contains(tk.Body, "## Budget") {
 		t.Errorf("task = %+v", tk)
 	}
-	_, out = must[TaskReply](t)(f.svc.New(a, NewIn{Title: "Door crash", Template: "Crash", Body: "Crashes when the door opens."}))
+	_, out = must[TaskReply](t)(f.svc.New(a, NewIn{Title: "Door crash", Doer: "agent", Template: "Crash", Body: "Crashes when the door opens."}))
 	tk, _ = f.p.Get(out.Task.ID)
 	if tk.Body != "Crashes when the door opens." || tk.Priority != "high" || strings.Join(tk.Labels, ",") != "bug,crash" {
 		t.Errorf("crash task = %+v", tk)
 	}
-	if _, _, err := f.svc.New(a, NewIn{Title: "x", Template: "Vehicle"}); err == nil || !strings.Contains(err.Error(), "templates: Bug, Crash") {
+	if _, _, err := f.svc.New(a, NewIn{Title: "x", Doer: "agent", Template: "Vehicle"}); err == nil || !strings.Contains(err.Error(), "templates: Bug, Crash") {
 		t.Errorf("unknown template err = %v", err)
 	}
 }
@@ -93,7 +93,7 @@ func TestPipelineAdvanceGameDev(t *testing.T) {
 	if _, _, err := f.svc.Advance(a, AdvanceIn{ID: id, To: "rig"}); err == nil || !strings.Contains(err.Error(), "no step") {
 		t.Errorf("unknown step: %v", err)
 	}
-	if _, _, err := f.svc.New(a, NewIn{Title: "x", Pipeline: "spaceship"}); err == nil || !strings.Contains(err.Error(), "prop, character, level, vfx") {
+	if _, _, err := f.svc.New(a, NewIn{Title: "x", Doer: "agent", Pipeline: "spaceship"}); err == nil || !strings.Contains(err.Error(), "prop, character, level, vfx") {
 		t.Errorf("unknown pipeline: %v", err)
 	}
 }
@@ -113,7 +113,7 @@ func TestReleasesAndSuiteNotes(t *testing.T) {
 	if !strings.Contains(text, "not in the usual platforms") {
 		t.Errorf("unusual platform: %q", text)
 	}
-	text, _ = must[TaskReply](t)(f.svc.New(a, NewIn{Title: "Shader stutter", Discipline: "shaders", Milestone: "alpha"}))
+	text, _ = must[TaskReply](t)(f.svc.New(a, NewIn{Title: "Shader stutter", Doer: "agent", Discipline: "shaders", Milestone: "alpha"}))
 	if !strings.Contains(text, `discipline "shaders" is not in this project's list`) || !strings.Contains(text, `milestone "alpha" is not defined`) {
 		t.Errorf("notes = %q", text)
 	}
@@ -196,7 +196,7 @@ labels = ["from-users"]
 	if !strings.Contains(tk.Log[len(tk.Log)-1].Text, "feature feature: spec → build") {
 		t.Errorf("log = %q", tk.Log[len(tk.Log)-1].Text)
 	}
-	if _, _, err := f.svc.New(a, NewIn{Title: "x", Pipeline: "prop"}); err == nil || !strings.Contains(err.Error(), "pipelines: feature") {
+	if _, _, err := f.svc.New(a, NewIn{Title: "x", Doer: "agent", Pipeline: "prop"}); err == nil || !strings.Contains(err.Error(), "pipelines: feature") {
 		t.Errorf("game pipeline in web suite: %v", err)
 	}
 	text, _ = must[ReleaseOut](t)(f.svc.RecordRelease(a, RecordReleaseIn{ID: "v1.4.0", Target: "prod"}))
@@ -211,7 +211,7 @@ labels = ["from-users"]
 	if tk.Status != board.Todo || tk.Doer != board.Agent || tk.Discipline != "frontend" || strings.Join(tk.Labels, ",") != "from-users" {
 		t.Errorf("intake task = %+v", tk)
 	}
-	text, _ = must[TaskReply](t)(f.svc.New(a, NewIn{Title: "y", Discipline: "art"}))
+	text, _ = must[TaskReply](t)(f.svc.New(a, NewIn{Title: "y", Doer: "agent", Discipline: "art"}))
 	if !strings.Contains(text, `discipline "art" is not in this project's list (frontend, backend, qa)`) {
 		t.Errorf("art in web suite: %q", text)
 	}
@@ -222,7 +222,7 @@ func TestBrokenSuiteFileFallsBack(t *testing.T) {
 	os.MkdirAll(filepath.Join(f.b.Root(), "suites"), 0o755)
 	os.WriteFile(filepath.Join(f.b.Root(), "suites", "gamedev-unreal.toml"), []byte("disciplines = ["), 0o644)
 	f.rebuild()
-	text, _ := must[TaskReply](t)(f.svc.New(agentCaller("aaaaaa"), NewIn{Title: "still works", Discipline: "art"}))
+	text, _ := must[TaskReply](t)(f.svc.New(agentCaller("aaaaaa"), NewIn{Title: "still works", Doer: "agent", Discipline: "art"}))
 	if !strings.Contains(text, "suite problem") || !strings.Contains(text, "gamedev-unreal.toml") {
 		t.Errorf("reply = %q", text)
 	}
@@ -335,7 +335,7 @@ func TestCustomFieldsMCP(t *testing.T) {
 	if out.Task.Fields["platform"] != "PS5" || !strings.Contains(text, `Platform "PS5" is not in this project's list`) {
 		t.Fatalf("new = %q %+v", text, out.Task.Fields)
 	}
-	if _, _, err := f.svc.New(a, NewIn{Title: "x", Fields: map[string]string{"platfrom": "Win64"}}); err == nil || !strings.Contains(err.Error(), "fields: platform, ue_map") {
+	if _, _, err := f.svc.New(a, NewIn{Title: "x", Doer: "agent", Fields: map[string]string{"platfrom": "Win64"}}); err == nil || !strings.Contains(err.Error(), "fields: platform, ue_map") {
 		t.Errorf("typo err = %v", err)
 	}
 	f.rebuild()
@@ -350,5 +350,20 @@ func TestCustomFieldsMCP(t *testing.T) {
 	}
 	if _, _, err := f.svc.Find(a, FindIn{Filter: "colour:red"}); err == nil || !strings.Contains(err.Error(), "platform") {
 		t.Errorf("unknown key err = %v", err)
+	}
+}
+
+func TestNewRequiresDoer(t *testing.T) {
+	f := newFixture(t)
+	f.rebuild()
+	a := agentCaller("aaaaaa")
+	for _, d := range []string{"", "robot"} {
+		if _, _, err := f.svc.New(a, NewIn{Title: "x", Doer: d}); err == nil || !strings.Contains(err.Error(), "doer is required") {
+			t.Errorf("doer %q: err = %v", d, err)
+		}
+	}
+	_, out := must[TaskReply](t)(f.svc.New(a, NewIn{Title: "For a person", Doer: "person"}))
+	if out.Task.Doer != "person" {
+		t.Errorf("doer = %q", out.Task.Doer)
 	}
 }

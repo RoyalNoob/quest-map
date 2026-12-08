@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "GAMEDEV_BOARD_SPEC.md": {
-    "mtime": 1796737930.2902856,
-    "seen": 1796737938.261898,
-    "ast_hash": "9138a45234ac48e5f94cca6a5874afa8",
+    "mtime": 1796743312.4771686,
+    "seen": 1796743318.082856,
+    "ast_hash": "665fc823f3418183548e5e488cbb38e7",
     "semantic_hash": ""
   },
   "README.md": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "internal/mcpserver/ops.go": {
-    "mtime": 1796208735.5296192,
-    "seen": 1796208780.8782218,
-    "ast_hash": "03683d04aa81b4afb58f8dd565094472",
+    "mtime": 1796743233.3647711,
+    "seen": 1796743318.082856,
+    "ast_hash": "bf6872be3ef0295dded7b1361bf5c255",
     "semantic_hash": ""
   },
   "internal/mcpserver/service.go": {
@@ -294,15 +294,15 @@
     "semantic_hash": ""
   },
   "internal/mcpserver/service_test.go": {
-    "mtime": 1795429242.6867747,
-    "seen": 1795429319.0511308,
-    "ast_hash": "32945c274f1112d4443b121504d54e01",
+    "mtime": 1796743276.119611,
+    "seen": 1796743318.082856,
+    "ast_hash": "7761ca5840cf23003e7dad4a2d2f6d32",
     "semantic_hash": ""
   },
   "internal/mcpserver/tools.go": {
-    "mtime": 1796737829.766384,
-    "seen": 1796737938.261898,
-    "ast_hash": "91f2c783b327bc0acd977219d6055821",
+    "mtime": 1796743275.9818945,
+    "seen": 1796743318.082856,
+    "ast_hash": "2d40493aab2e3e52556005ae01664fed",
     "semantic_hash": ""
   },
   "internal/mcpserver/usage.go": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "internal/mcpserver/m5_test.go": {
-    "mtime": 1795429242.5738728,
-    "seen": 1795429319.0511308,
-    "ast_hash": "103240328cfee81b11d34b5bf59a7141",
+    "mtime": 1796743233.388772,
+    "seen": 1796743318.082856,
+    "ast_hash": "d416c8cb1be650d636a6fc8c3ad7d8b1",
     "semantic_hash": ""
   },
   "internal/server/m5api.go": {
